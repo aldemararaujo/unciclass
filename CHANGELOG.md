@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 1.0.0 | terça-feira, 15/12/2026
+- Aula piloto demonstrativa de 20 minutos, com roteiro público e texto acessível dos três slides.
+- Preenchimento assistido de título, descrição e cinco modelos de atividade; professor revisa e cria cada atividade.
+- Checklist de teste presencial, plano de contingência, ficha agregada e critérios de avanço. Piloto disponibilizado, não aprovado presencialmente.
+- Nenhuma alteração no tratamento de dados, infraestrutura ou plano; somente material fictício, sem identificação ou frequência oficial. 55 testes automatizados aprovados.
+
 ## 0.9.0 | terça-feira, 15/12/2026
 - Pausa de novos ingressos sem impedir a retomada das sessões existentes, limites de observadores e conexões repetidas, validação de origem, tipo de conteúdo e cabeçalhos de proteção.
 - Otimização da serialização de eventos e preservação dos controles de página; navegação por teclado, link de salto, foco visível e alvos de toque aprimorados.

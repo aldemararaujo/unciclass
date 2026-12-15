@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#153b43">
 <title>UnciClass | Salas interativas</title>
-<link rel="stylesheet" href="/styles.css?release=0.9.0-1">
-<script type="module" src="/app.mjs?release=0.9.0-1"></script>
+<link rel="stylesheet" href="/styles.css?release=1.0.0-1">
+<script type="module" src="/app.mjs?release=1.0.0-1"></script>
 </head>
 <body>
 <a href="#main" class="skip-link">Pular para o conteúdo principal</a>
@@ -23,13 +23,13 @@
     <button class="nav-item" data-view="student"><span class="nav-icon">▤</span> Estudante</button>
     <button class="nav-item" data-view="projector"><span class="nav-icon">▣</span> Projetor</button>
   </nav>
-  <div class="sidebar-foot"><span class="tag">V0.9.0</span><p>Ambiente experimental<br>Sem dados reais</p></div>
+  <div class="sidebar-foot"><span class="tag">V1.0.0</span><p>Ambiente experimental<br>Sem dados reais</p></div>
 </aside>
 <main id="main" tabindex="-1">
   <section class="panel room-panel" id="room-panel" hidden aria-label="Sala virtual">
     <div class="room-top"><div><h2 id="room-heading">Sala virtual</h2><p id="room-description" class="muted small">Selecione como participar.</p></div><div id="room-code" class="room-code" hidden></div></div>
     <div id="room-create" hidden><form id="create-form" class="create-form">
-      <label for="room-title">Título da aula</label><input id="room-title" required maxlength="100" placeholder="Ex.: Delineamentos de pesquisa">
+      <div class="room-actions"><button type="button" id="pilot-room" class="secondary">Preencher aula piloto</button><a class="history-link" href="/piloto.html" target="_blank" rel="noopener noreferrer">Roteiro do piloto</a></div><label for="room-title">Título da aula</label><input id="room-title" required maxlength="100" placeholder="Ex.: Delineamentos de pesquisa">
       <label for="room-details">Descrição (opcional)</label><textarea id="room-details" maxlength="300" rows="2" placeholder="Objetivo ou conteúdo da aula"></textarea>
       <label for="deck-select">Apresentação</label><select id="deck-select"><option value="">Demonstração de pesquisa (3 slides)</option></select><button class="primary" id="create-room" type="submit">Abrir sala</button><p class="small muted">Use dados fictícios. O título e a descrição serão visíveis aos participantes.</p>
     </form></div>
@@ -53,7 +53,7 @@
       <button class="role-card" data-go="student"><span class="role-symbol">▤</span><strong>Estudante</strong><span>Acompanhe e responda uma pergunta.</span><span class="role-link">Abrir aula →</span></button>
       <button class="role-card" data-go="projector"><span class="role-symbol">▣</span><strong>Projetor</strong><span>Veja a tela coletiva em formato amplo.</span><span class="role-link">Abrir projeção →</span></button>
     </div>
-    <div class="note"><strong>Piloto experimental.</strong> Use somente material fictício. Nenhum nome, matrícula ou dado de estudante deve ser inserido. A autenticação docente é experimental, não institucional.</div>
+    <p><a class="secondary" href="/piloto.html">Consultar roteiro do piloto</a></p><div class="note"><strong>Piloto experimental.</strong> Use somente material fictício. Nenhum nome, matrícula ou dado de estudante deve ser inserido. A autenticação docente é experimental, não institucional.</div>
   </section>
   <section id="teacher" class="view" hidden>
     <div class="section-head"><div><p class="eyebrow">PAINEL DO PROFESSOR</p><h1>Gerenciamento de aulas</h1><p>Salas e apresentações didáticas fictícias.</p></div><button id="teacher-logout" class="secondary" hidden>Sair do acesso docente</button></div>
@@ -82,6 +82,7 @@
     <section id="teacher-activities" class="panel activity-panel" hidden>
       <h2>Atividades interativas da aula</h2><p class="small muted">Até 10 atividades por sala. Uma resposta anônima por atividade e sessão. Use somente dados fictícios.</p>
       <form id="activity-create" class="create-form">
+        <label for="pilot-activity">Modelo da aula piloto (opcional)</label><select id="pilot-activity"><option value="">Escolha um modelo</option></select><button type="button" id="pilot-load" class="secondary">Preencher modelo de atividade</button><p id="pilot-model-status" class="small muted" role="status"></p>
         <label for="activity-kind">Tipo de atividade</label><select id="activity-kind"><option value="multiple">Múltipla escolha</option><option value="boolean">Verdadeiro ou falso</option><option value="poll">Enquete</option><option value="cloud">Nuvem de palavras</option><option value="open">Pergunta aberta</option></select>
         <label for="activity-prompt">Enunciado</label><textarea id="activity-prompt" rows="2" maxlength="240" required placeholder="Escreva sua pergunta fictícia"></textarea>
         <div id="activity-options-field"><label for="activity-options">Alternativas (uma por linha, de 2 a 5)</label><textarea id="activity-options" rows="4" maxlength="505" placeholder="Alternativa A&#10;Alternativa B"></textarea></div>
@@ -107,6 +108,6 @@
   </section>
 </main>
 </div>
-<footer class="app-footer"><div>UnciClass · Projeto piloto educacional</div><div class="footer-meta"><span>Desenvolvimento: <strong>Aldemar Araujo</strong></span><span>Data da última atualização: <time id="release-date" datetime="2026-12-15">terça-feira, 15/12/2026</time></span><span>Versão: <strong id="release-version">0.9.0</strong></span><span>URL: <a class="history-link" href="https://bit.ly/unciclass" target="_blank" rel="noopener noreferrer">https://bit.ly/unciclass</a></span><span><a class="history-link" href="/historico.html">Histórico das versões</a></span></div></footer>
+<footer class="app-footer"><div>UnciClass · Projeto piloto educacional</div><div class="footer-meta"><span>Desenvolvimento: <strong>Aldemar Araujo</strong></span><span>Data da última atualização: <time id="release-date" datetime="2026-12-15">terça-feira, 15/12/2026</time></span><span>Versão: <strong id="release-version">1.0.0</strong></span><span>URL: <a class="history-link" href="https://bit.ly/unciclass" target="_blank" rel="noopener noreferrer">https://bit.ly/unciclass</a></span><span><a class="history-link" href="/historico.html">Histórico das versões</a></span></div></footer>
 </body>
 </html>

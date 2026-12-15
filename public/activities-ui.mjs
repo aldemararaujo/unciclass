@@ -1,3 +1,4 @@
+import {pilotActivities} from "./pilot.mjs?release=1.0.0-1";
 const $=id=>document.getElementById(id);
 const names={multiple:"Múltipla escolha",boolean:"Verdadeiro ou falso",poll:"Enquete",cloud:"Nuvem de palavras",open:"Pergunta aberta"};
 const statuses={draft:"Rascunho",open:"Aberta",closed:"Encerrada"};
@@ -34,6 +35,17 @@ export class ActivityUI{
   constructor(room,run,isBusy,getPage){
     Object.assign(this,{room,run,isBusy,getPage,items:[],key:"",code:null,serial:0,review:new Map(),studentId:null});
     $("activity-kind").addEventListener("change",()=>this.fields());
+    for(const a of pilotActivities)$("pilot-activity").append(new Option(a.label,a.id));
+    $("pilot-load").addEventListener("click",()=>{
+      const a=pilotActivities.find(item=>item.id===$("pilot-activity").value);
+      if(!a){$("pilot-model-status").textContent="Escolha um modelo primeiro.";return;}
+      if(this.isBusy()||this.room.session?.role!=="teacher"||!this.room.canAct())return;
+      if(($("activity-prompt").value||$("activity-options").value||$("activity-explanation").value)&&!window.confirm("Substituir o rascunho ainda não criado?"))return;
+      $("activity-kind").value=a.kind;$("activity-prompt").value=a.prompt;$("activity-options").value=a.options.join("\n");
+      $("activity-correct").value=String(a.correct+1);$("activity-feedback").value=a.feedback;$("activity-explanation").value=a.explanation;
+      this.fields();$("pilot-model-status").textContent="Modelo preenchido. Recomenda-se a página "+(a.page+1)+" da demonstração; a atividade será vinculada à página atual. Revise e clique em Criar atividade.";
+      $("activity-prompt").focus();
+    });
     $("activity-create").addEventListener("submit",e=>{e.preventDefault();this.create();});
     $("student-activity-form").addEventListener("submit",e=>{
       e.preventDefault();const a=this.room.state?.activity;if(!a)return;
@@ -139,6 +151,7 @@ export class ActivityUI{
     if(host){
       if(this.code!==state.code){this.code=state.code;this.items=[];this.key="";this.review.clear();$("activity-status").textContent="";}
       $("activity-page-note").textContent="Vinculada à página "+(this.getPage()+1)+" da apresentação.";
+      $("pilot-load").disabled=this.isBusy()||!this.room.canAct();
       $("activity-add").disabled=this.isBusy()||!this.room.canAct()||state.activityCount>=10||state.quiz==="open";
       this.teacherList();this.refresh();
       result($("teacher-activity-current"),a);

@@ -1,4 +1,4 @@
-import {kinds,statuses,reportCSV} from "./report-format.mjs?release=0.9.0-1";
+import {kinds,statuses,reportCSV} from "./report-format.mjs?release=1.0.0-1";
 const $=id=>document.getElementById(id);
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
 const date=v=>new Intl.DateTimeFormat("pt-BR",{timeZone:"America/Sao_Paulo",dateStyle:"short",timeStyle:"medium"}).format(new Date(v));

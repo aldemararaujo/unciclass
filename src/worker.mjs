@@ -12,7 +12,7 @@ export default {
     if(url.pathname==="/api/health"){
       if(request.method!=="GET")return new Response(null,{status:405,headers:{Allow:"GET"}});
       const timestamp=env.CF_VERSION_METADATA?.timestamp;
-      return json({service:"UnciClass",version:"0.9.0",status:"ok",mode:env.ROOMS?"rooms":"demo",...(typeof timestamp==="string"&&Number.isFinite(Date.parse(timestamp))?{updatedAt:timestamp}:{})});
+      return json({service:"UnciClass",version:"1.0.0",status:"ok",mode:env.ROOMS?"rooms":"demo",...(typeof timestamp==="string"&&Number.isFinite(Date.parse(timestamp))?{updatedAt:timestamp}:{})});
     }
     if(url.pathname.startsWith("/api/")){
       const origin=request.headers.get("Origin");

@@ -33,7 +33,7 @@ test("planejamento público corresponde ao roteiro e identifica a próxima etapa
   assert.equal(html,generateHistory(read("CHANGELOG.md"),roadmap));
   assert.match(html,/id="planejamento"/);
   assert.match(html,/id="publicacoes"/);
-  assert.match(html,/v1\.0\.0<\/strong><span>Implantação do piloto na disciplina<\/span><span class="roadmap-status next">Próxima etapa/);
+  assert.match(html,/v1\.0\.1<\/strong><span>Validação presencial e ajustes do piloto<\/span><span class="roadmap-status next">Próxima etapa/);
   assert.match(html,/QR Code para ingresso dos estudantes/);
   assert.match(html,/Importação de apresentações em PDF/);
   assert.match(html,/v1\.0\.0/);

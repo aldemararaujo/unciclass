@@ -1,15 +1,16 @@
+import {pilotRoom} from "./pilot.mjs?release=1.0.0-1";
 import {slides,views,assess} from "./model.mjs";
 import {drawQR} from "./qr.mjs";
-import {RoomClient} from "./room-client.mjs?release=0.9.0-1";
-import {ActivityUI} from "./activities-ui.mjs?release=0.9.0-1";
-import {AttendanceUI} from "./attendance-ui.mjs?release=0.9.0-1";
-import {ReportUI} from "./report-ui.mjs?release=0.9.0-1";
+import {RoomClient} from "./room-client.mjs?release=1.0.0-1";
+import {ActivityUI} from "./activities-ui.mjs?release=1.0.0-1";
+import {AttendanceUI} from "./attendance-ui.mjs?release=1.0.0-1";
+import {ReportUI} from "./report-ui.mjs?release=1.0.0-1";
 const $=id=>document.getElementById(id);
 // A deployment may briefly mix cached HTML with newer JavaScript.
-if(!$("pdf-library")||!$("pdf-sample")||!$("deck-select")||!$("sync-meta")||!$("teacher-activities")||!$("student-activity")||!$("projector-activity")||!$("teacher-attendance")||!$("student-attendance")||!$("projector-attendance")||!$("teacher-report")||!$("join-lock")){
+if(!$("pdf-library")||!$("pdf-sample")||!$("deck-select")||!$("sync-meta")||!$("teacher-activities")||!$("student-activity")||!$("projector-activity")||!$("teacher-attendance")||!$("student-attendance")||!$("projector-attendance")||!$("teacher-report")||!$("join-lock")||!$("pilot-room")||!$("pilot-activity")||!$("pilot-load")){
   const next=new URL(location.href);
-  if(next.searchParams.get("release")!=="0.9.0-1"){
-    next.searchParams.set("release","0.9.0-1");location.replace(next.href);
+  if(next.searchParams.get("release")!=="1.0.0-1"){
+    next.searchParams.set("release","1.0.0-1");location.replace(next.href);
   }else{
     const message=document.createElement("p");message.setAttribute("role","alert");message.textContent="Atualização em andamento. Recarregue a página para acessar a versão mais recente.";document.getElementById("main")?.prepend(message);
   }
@@ -135,7 +136,7 @@ function renderRoom(){
   $("projector-title").textContent=active?state.title:"Apresentação selecionada";
   $("open-quiz").disabled=busy||!room.canAct()||!state||state.quiz!=="idle"||state.slide!==1;
   $("reveal-quiz").disabled=busy||!room.canAct()||!state||state.quiz!=="open";
-  $("create-room").disabled=busy;
+  $("create-room").disabled=busy; $("pilot-room").disabled=busy;
   $("join-room").querySelector("button").disabled=busy;
   $("close-room").disabled=busy||!room.canAct();
   $("quiz-summary").textContent=state?({idle:"Atividade aguardando abertura no slide 2.",open:"Votação aberta.",closed:"Votação encerrada."}[state.quiz]+" "+state.answers+" de "+state.participants+" respostas."):"";
@@ -259,6 +260,12 @@ $("login-form").addEventListener("submit",async e=>{
 });
 $("teacher-logout").addEventListener("click",()=>run(async()=>{await teacherRequest("/api/teacher/logout",{});auth=false;rooms=[];decks=[];renderDecks();if(room.session?.role==="teacher")room.leave();await checkTeacher();}));
 $("refresh-rooms").addEventListener("click",()=>run(refreshRooms));
+$("pilot-room").addEventListener("click",()=>{
+  if(busy||!auth)return;
+  if(($("room-title").value||$("room-details").value)&&!window.confirm("Substituir o título e a descrição preenchidos pelo modelo piloto?"))return;
+  $("room-title").value=pilotRoom.title;$("room-details").value=pilotRoom.description;$("deck-select").value="";
+  $("room-title").focus();
+});
 $("create-form").addEventListener("submit",e=>{e.preventDefault();run(async()=>{await room.create($("room-title").value,$("room-details").value,$("deck-select").value);$("create-form").reset();await refreshRooms();});});
 $("join-room").addEventListener("submit",e=>{e.preventDefault();const code=$("join-code").value.trim().toUpperCase();run(()=>room.join(code,view==="student"?"student":"projector"));});
 $("copy-link").addEventListener("click",async()=>{if(!room.session)return;const link=location.origin+"/?room="+room.session.code+"#student";try{await navigator.clipboard.writeText(link);$("room-action-status").textContent="Link dos estudantes copiado.";}catch{$("room-action-status").textContent="Link para alunos: "+link;}});

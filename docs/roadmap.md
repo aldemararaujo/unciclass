@@ -11,10 +11,16 @@
 | 0.7.0 | Controle de frequência | Publicada |
 | 0.8.0 | Relatórios e exportação de resultados | Publicada |
 | 0.9.0 | Segurança, acessibilidade e testes de carga | Publicada |
-| 1.0.0 | Implantação do piloto na disciplina | Próxima etapa |
+| 1.0.0 | Disponibilização do piloto controlado na disciplina | Publicada |
+| 1.0.1 | Validação presencial e ajustes do piloto | Próxima etapa |
 
-## Próxima versão: 1.0.0
-- Piloto controlado com material fictício, validação em celulares e rede da sala de aula, medição de uso do plano gratuito e definição de governança antes de qualquer dado real ou frequência oficial.
+## Próxima etapa: validação presencial (1.0.1)
+- Executar primeiro com 5 a 10 voluntários e só depois com até 51 estudantes; medir rede, consumo e consistência em dispositivos físicos. A aprovação depende dos resultados observados.
+- Definir governança antes de dados reais ou frequência oficial.
+
+## Entrega 1.0.0
+- Roteiro público, material em texto, preenchimento assistido de aula e cinco modelos de atividade, checklist e ficha agregada de validação.
+- Versão disponibilizada para teste; piloto presencial não executado e autorização institucional não presumida.
 
 ## Entrega 0.9.0
 - Pausa de novos ingressos, limites de conexões repetidas, proteção adicional das rotas e melhorias de teclado e toque.

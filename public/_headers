@@ -29,3 +29,9 @@
 
 /report-format.mjs
   Cache-Control: no-cache
+
+/piloto.html
+  Cache-Control: no-cache
+
+/pilot.mjs
+  Cache-Control: no-cache

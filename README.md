@@ -1,4 +1,4 @@
-# UnciClass v0.9.0
+# UnciClass v1.0.0
 
 Projeto piloto experimental para apresentações interativas na disciplina Pesquisa em Ciências da Saúde, UNCISAL. Responsável pelo piloto: Aldemar Araujo Castro.
 
@@ -10,6 +10,11 @@ O rodapé apresenta Desenvolvimento: Aldemar Araujo, versão publicada e data da
 
 ## Ativação do acesso docente (obrigatória)
 No Cloudflare Workers & Pages, selecione exclusivamente o Worker `unciclass` > Settings > Variables and Secrets. Adicione a variável do tipo **Secret** com nome `TEACHER_ACCESS_KEY` e valor aleatório de alta entropia, com 32 a 256 caracteres, gerado em gerenciador de senhas. Não envie o valor por chat, GitHub, arquivo de projeto ou URL. Faça Deploy da configuração. Sem o segredo, o sistema não permite criar ou controlar salas. A autenticação é de um professor piloto, não institucional. A chave pode ser rotacionada para invalidar sessões.
+
+## Piloto controlado v1.0.0
+- [Roteiro da aula de 20 minutos](https://unciclass.aldemararaujocastro.workers.dev/piloto.html), três slides em texto, cinco modelos de atividade e checklist local.
+- No painel docente, escolha Preencher aula piloto, abra a sala e carregue um modelo por vez na página indicada; revise e crie manualmente.
+- [Protocolo e ficha de resultados](docs/piloto-v1.0.0.md): iniciar com 5 a 10 voluntários e avançar apenas após aprovação. A validação física, o consumo real e a governança estão pendentes.
 
 ## Sala de teste
 1. Abra Professor, entre com a chave e informe um título e uma descrição fictícios. Escolha a demonstração ou um PDF importado. Clique em Abrir sala.
