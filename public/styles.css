@@ -99,3 +99,23 @@
 #projector:fullscreen{overflow:auto;background:var(--paper);padding:24px}#projector:fullscreen .projector-slide{max-height:70vh;min-height:0}#projector:fullscreen:has(#projector-activity:not([hidden])) .projector-slide{max-height:40vh;min-height:0;aspect-ratio:auto}#projector:fullscreen .activity-panel{font-size:1.2rem}
 
 .attendance-panel{margin:0 0 1rem;border-left:4px solid var(--teal);overflow-wrap:anywhere}.attendance-panel ul{padding-left:1.4rem;margin:.5rem 0}.attendance-panel li{margin:.3rem 0}.attendance-panel select{font:inherit;padding:.6rem;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink)}#attendance-own:not(:empty){padding:.65rem;background:#e4f1e8;border-radius:8px}
+
+.report-panel{margin:0 0 1rem;overflow-wrap:anywhere}
+.report-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:.65rem;margin:1rem 0}
+.report-metric{display:flex;flex-direction:column;gap:.3rem;padding:.8rem;background:#edf6ee;border-radius:8px;border:1px solid var(--line)}
+.report-metric strong{font-size:1.45rem;color:var(--teal-dark);font-variant-numeric:tabular-nums}.report-metric span{font-size:.8rem;color:var(--soft)}
+.report-activity{border:1px solid var(--line);border-radius:9px;padding:.8rem;margin-bottom:.75rem}.report-activity h4{margin:.3rem 0}
+.report-table-wrap{overflow-x:auto;margin:.6rem 0}.report-table{width:100%;border-collapse:collapse;text-align:left;font-size:.85rem}.report-table th,.report-table td{padding:.6rem;border-bottom:1px solid var(--line);vertical-align:top}.report-table th{background:#edf6ee}
+@media print{
+ body.print-report{background:white;color:#111;font-size:10pt}
+ body.print-report .topbar,body.print-report .sidebar,body.print-report .app-footer,body.print-report #main > :not(#teacher),body.print-report #teacher > :not(#teacher-report),body.print-report #teacher-report > :not(#report-content){display:none!important}
+ body.print-report .shell,body.print-report main{display:block;max-width:none;width:100%;min-height:0;padding:0;margin:0}
+ body.print-report #teacher-report{border:0;box-shadow:none;margin:0;padding:0}
+ body.print-report .report-metric,body.print-report .report-activity{break-inside:avoid}
+ body.print-report .report-table-wrap{overflow:visible}
+ body.print-report .report-table{font-size:9pt}
+ body.print-report .report-table tr{break-inside:avoid}
+ body.print-report .report-table th,body.print-report .report-table td{padding:5pt}
+ body.print-report h2,body.print-report h3,body.print-report h4{break-after:avoid}
+ body.print-report progress{print-color-adjust:exact}
+}

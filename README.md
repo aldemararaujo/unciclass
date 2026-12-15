@@ -1,4 +1,4 @@
-# UnciClass v0.7.0
+# UnciClass v0.8.0
 
 Projeto piloto experimental para apresentações interativas na disciplina Pesquisa em Ciências da Saúde, UNCISAL. Responsável pelo piloto: Aldemar Araujo Castro.
 
@@ -34,8 +34,14 @@ As sessões docentes expiram em oito horas e são revogadas no logout. O código
 
 ## Frequência experimental
 - Abra até cinco chamadas de 1 a 5 minutos por sala. Uma fica aberta por vez; encerre manualmente ou aguarde o prazo do servidor. A confirmação exige sessão anônima e ingresso na sala.
-- Uma confirmação por sessão por chamada, idempotente; depois de reconectar, a sessão recupera seu próprio registro. O painel docente autenticado mostra totais e distribuição das chamadas encerradas. Não há nomes, matrículas, localização, identificadores individuais no painel ou exportação na versão atual.
+- Uma confirmação por sessão por chamada, idempotente; depois de reconectar, a sessão recupera seu próprio registro. O painel docente autenticado mostra totais e distribuição das chamadas encerradas. Não há nomes, matrículas, localização ou identificadores individuais no painel.
 - Não equivale a frequência acadêmica: uma pessoa pode abrir várias sessões, compartilhar o código ou confirmar remotamente; ingressos tardios aparecem na distribuição sem serem classificados como faltosos. Os dados são temporários e apagados ao encerrar ou expirar a sala. Use apenas testes fictícios até aprovar critérios de presença e governança.
+
+## Relatórios e exportação
+- No painel docente de uma sala ativa, clique em Gerar / atualizar relatório. O relatório é um retrato da sala em um único instante. Feche as atividades e chamadas antes de gerar a versão final.
+- Visualize resultados agregados, contagens por alternativa e acertos entre respostas válidas, além das chamadas e distribuição de confirmações. Atividades em andamento exibem apenas o total de respostas; enquetes não têm gabarito. Não exportamos textos de estudantes, mesmo quando aprovados, nem identificadores de sessão.
+- Baixe CSV (UTF-8, separador ponto e vírgula, proteção de células contra fórmulas) ou use Imprimir / salvar PDF pelo navegador. O relatório inclui títulos e enunciados docentes, que devem conter apenas dados fictícios.
+- Não há arquivo histórico no servidor. Exporte antes de encerrar ou expirar a sala; a cópia baixada permanece sob a responsabilidade de quem a guarda.
 
 ## Sincronização e conexão instável
 - A indicação verde exige estado válido da sala. A conexão é verificada a cada 20 segundos na aba visível; o tempo de ida e volta informa a latência aproximada do WebSocket, não a latência de exibição de uma página.

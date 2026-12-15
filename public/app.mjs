@@ -1,14 +1,15 @@
 import {slides,views,assess} from "./model.mjs";
 import {drawQR} from "./qr.mjs";
-import {RoomClient} from "./room-client.mjs?release=0.7.0-1";
-import {ActivityUI} from "./activities-ui.mjs?release=0.7.0-1";
-import {AttendanceUI} from "./attendance-ui.mjs?release=0.7.0-1";
+import {RoomClient} from "./room-client.mjs?release=0.8.0-1";
+import {ActivityUI} from "./activities-ui.mjs?release=0.8.0-1";
+import {AttendanceUI} from "./attendance-ui.mjs?release=0.8.0-1";
+import {ReportUI} from "./report-ui.mjs?release=0.8.0-1";
 const $=id=>document.getElementById(id);
 // A deployment may briefly mix cached HTML with newer JavaScript.
-if(!$("pdf-library")||!$("pdf-sample")||!$("deck-select")||!$("sync-meta")||!$("teacher-activities")||!$("student-activity")||!$("projector-activity")||!$("teacher-attendance")||!$("student-attendance")||!$("projector-attendance")){
+if(!$("pdf-library")||!$("pdf-sample")||!$("deck-select")||!$("sync-meta")||!$("teacher-activities")||!$("student-activity")||!$("projector-activity")||!$("teacher-attendance")||!$("student-attendance")||!$("projector-attendance")||!$("teacher-report")){
   const next=new URL(location.href);
-  if(next.searchParams.get("release")!=="0.7.0-1"){
-    next.searchParams.set("release","0.7.0-1");location.replace(next.href);
+  if(next.searchParams.get("release")!=="0.8.0-1"){
+    next.searchParams.set("release","0.8.0-1");location.replace(next.href);
   }else{
     const message=document.createElement("p");message.setAttribute("role","alert");message.textContent="Atualização em andamento. Recarregue a página para acessar a versão mais recente.";document.getElementById("main")?.prepend(message);
   }
@@ -26,6 +27,7 @@ const room=new RoomClient(()=>{
 });
 const activityUI=new ActivityUI(room,run,()=>busy,()=>current);
 const attendanceUI=new AttendanceUI(room,run,()=>busy);
+const reportUI=new ReportUI(room,run,()=>busy);
 window.addEventListener("offline",()=>room.networkChanged());
 window.addEventListener("online",()=>room.networkChanged());
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)room.wake();});
@@ -126,6 +128,7 @@ function renderRoom(){
   results($("teacher-results"),false);results($("projector-results"),true);
   activityUI.render({host,student:active&&view==="student",projector:active&&view==="projector"});
   attendanceUI.render({host,student:active&&view==="student",projector:active&&view==="projector"});
+  reportUI.render({host});
   const canVote=!active||room.canAct()&&state.quiz==="open"&&room.answer===null;
   const fieldset=$("quiz").querySelector("fieldset");fieldset.disabled=busy||!canVote;
   $("quiz").querySelector("button").disabled=busy||!canVote;
@@ -240,7 +243,7 @@ $("create-form").addEventListener("submit",e=>{e.preventDefault();run(async()=>{
 $("join-room").addEventListener("submit",e=>{e.preventDefault();const code=$("join-code").value.trim().toUpperCase();run(()=>room.join(code,view==="student"?"student":"projector"));});
 $("copy-link").addEventListener("click",async()=>{if(!room.session)return;const link=location.origin+"/?room="+room.session.code+"#student";try{await navigator.clipboard.writeText(link);$("room-action-status").textContent="Link dos estudantes copiado.";}catch{$("room-action-status").textContent="Link para alunos: "+link;}});
 $("leave-room").addEventListener("click",()=>{if(room.session?.role!=="teacher"){history.replaceState(null,"",location.pathname+location.hash);room.leave();}});
-$("close-room").addEventListener("click",()=>{if(window.confirm("Encerrar a sala e excluir as respostas temporárias?"))run(async()=>{await room.control("close");await refreshRooms();history.replaceState(null,"",location.pathname+location.hash);});});
+$("close-room").addEventListener("click",()=>{if(window.confirm("Encerrar a sala e excluir as respostas temporárias? Se precisar dos resultados, exporte o relatório antes de encerrar."))run(async()=>{await room.control("close");await refreshRooms();history.replaceState(null,"",location.pathname+location.hash);});});
 $("open-quiz").addEventListener("click",()=>run(()=>room.control("open")));
 $("reveal-quiz").addEventListener("click",()=>run(()=>room.control("reveal")));
 $("quiz").addEventListener("submit",e=>{

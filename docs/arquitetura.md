@@ -44,3 +44,7 @@ WebSocket hibernável com resposta automática ping/pong e estado confirmado no 
 ## v0.7.0
 - Chamadas e confirmações temporárias no Durable Object de cada sala. Alarme no prazo mais próximo entre fechamento de chamada e expiração de sala; cada requisição também verifica o prazo do servidor.
 - Estado público contém apenas metadados das chamadas. Confirmações próprias exigem token de sessão; contagens e distribuição exigem autenticação docente. Sem controles nominais nem persistência além da sala.
+
+## v0.8.0
+- Endpoint GET de relatório restrito à autenticação docente, calculado de um estado único do Durable Object e entregue sem cache. Não tem identificadores de sala ou estudante, textos de respostas abertas ou itens de nuvem.
+- CSV gerado localmente com BOM UTF-8, delimitador ponto e vírgula e escape de fórmulas; impressão nativa do navegador. Não cria banco de relatórios persistentes.

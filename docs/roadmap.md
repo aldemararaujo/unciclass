@@ -9,12 +9,16 @@
 | 0.5.0 | Aprimoramento da sincronização | Publicada |
 | 0.6.0 | Atividades interativas | Publicada |
 | 0.7.0 | Controle de frequência | Publicada |
-| 0.8.0 | Relatórios e exportação de resultados | Próxima etapa |
-| 0.9.0 | Segurança, acessibilidade e testes de carga | Planejada |
+| 0.8.0 | Relatórios e exportação de resultados | Publicada |
+| 0.9.0 | Segurança, acessibilidade e testes de carga | Próxima etapa |
 | 1.0.0 | Implantação do piloto na disciplina | Planejada |
 
-## Próxima versão: 0.8.0
-- Relatórios e exportação de resultados agregados e anônimos, sem dados pessoais.
+## Próxima versão: 0.9.0
+- Revisão de segurança e privacidade, acessibilidade, testes de carga e validação de limites do plano gratuito antes do piloto.
+
+## Entrega 0.8.0
+- Relatório docente sob demanda: retrato atômico de atividades, alternativas, acertos e frequência experimental.
+- Exportação CSV e formato imprimível para salvar PDF. Sem identificadores de sessão ou textos de estudantes; não há persistência além da sala.
 
 ## Entrega 0.7.0
 - Até cinco chamadas de 1 a 5 minutos por sala, com encerramento automático pelo servidor ou manual pelo professor.

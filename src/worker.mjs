@@ -12,7 +12,7 @@ export default {
     if(url.pathname==="/api/health"){
       if(request.method!=="GET")return new Response(null,{status:405,headers:{Allow:"GET"}});
       const timestamp=env.CF_VERSION_METADATA?.timestamp;
-      return json({service:"UnciClass",version:"0.7.0",status:"ok",mode:env.ROOMS?"rooms":"demo",...(typeof timestamp==="string"&&Number.isFinite(Date.parse(timestamp))?{updatedAt:timestamp}:{})});
+      return json({service:"UnciClass",version:"0.8.0",status:"ok",mode:env.ROOMS?"rooms":"demo",...(typeof timestamp==="string"&&Number.isFinite(Date.parse(timestamp))?{updatedAt:timestamp}:{})});
     }
     if(url.pathname.startsWith("/api/")){
       const origin=request.headers.get("Origin");
@@ -76,13 +76,13 @@ export default {
         }
         return error("Tente criar novamente.",503);
       }
-      const match=url.pathname.match(/^\/api\/rooms\/([23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{8})\/(state|events|join|resume|vote|activity-vote|activities|attendance-confirm|attendance|control)$/);
+      const match=url.pathname.match(/^\/api\/rooms\/([23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{8})\/(state|events|join|resume|vote|activity-vote|activities|attendance-confirm|attendance|report|control)$/);
       if(!match)return error("Rota não encontrada.",404);
       if(!env.ROOMS)return error("Salas indisponíveis na prévia estática.",503);
-      const [,code,action]=match,expected=["state","events","activities","attendance"].includes(action)?"GET":"POST";
+      const [,code,action]=match,expected=["state","events","activities","attendance","report"].includes(action)?"GET":"POST";
       if(request.method!==expected)return error("Método não permitido.",405);
       const target=room(env,code);
-      if(action==="activities"||action==="attendance"){
+      if(action==="activities"||action==="attendance"||action==="report"){
         if(!await authenticated(request,env))return error("Entre como professor.",401);
         return target.fetch(new Request("https://internal.invalid/internal/"+action));
       }

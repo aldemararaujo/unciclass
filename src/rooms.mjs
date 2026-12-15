@@ -1,3 +1,4 @@
+import {buildReport} from "./reports.mjs";
 import {attendanceAlarm,attendanceCommand,confirmAttendance,expireAttendance,ownAttendance,publicAttendance,teacherAttendance} from "./attendance.mjs";
 import {activityCommand,active,publicActivity,privateResponse,recordAnswer,teacherActivities} from "./activities.mjs";
 import {libraryAction,purgeLibrary,MAX_DECK_BYTES} from "./library.mjs";
@@ -109,6 +110,7 @@ export class Room {
       if(!room)return error("Sala não encontrada ou encerrada.",404);
       await this.expireCheckpoints(room);
       if(path==="/state"&&method==="GET")return json({state:this.snapshot(room)});
+      if(path==="/internal/report"&&method==="GET"&&room.managed)return json({report:buildReport(room)});
       if(path==="/internal/attendance"&&method==="GET"&&room.managed)return json({attendance:teacherAttendance(room)});
       if(path==="/internal/activities"&&method==="GET"&&room.managed)return json({activities:teacherActivities(room)});
       if(path==="/events"&&method==="GET"){

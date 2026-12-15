@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#153b43">
 <title>UnciClass | Salas interativas</title>
-<link rel="stylesheet" href="/styles.css?release=0.7.0-1">
-<script type="module" src="/app.mjs?release=0.7.0-1"></script>
+<link rel="stylesheet" href="/styles.css?release=0.8.0-1">
+<script type="module" src="/app.mjs?release=0.8.0-1"></script>
 </head>
 <body>
 <header class="topbar">
@@ -22,7 +22,7 @@
     <button class="nav-item" data-view="student"><span class="nav-icon">▤</span> Estudante</button>
     <button class="nav-item" data-view="projector"><span class="nav-icon">▣</span> Projetor</button>
   </nav>
-  <div class="sidebar-foot"><span class="tag">V0.7.0</span><p>Ambiente experimental<br>Sem dados reais</p></div>
+  <div class="sidebar-foot"><span class="tag">V0.8.0</span><p>Ambiente experimental<br>Sem dados reais</p></div>
 </aside>
 <main id="main" tabindex="-1">
   <section class="panel room-panel" id="room-panel" hidden aria-label="Sala virtual">
@@ -69,6 +69,11 @@
       <p id="attendance-current" role="status"></p><div class="room-actions"><label for="attendance-duration">Duração</label><select id="attendance-duration"><option value="1">1 minuto</option><option value="2" selected>2 minutos</option><option value="3">3 minutos</option><option value="4">4 minutos</option><option value="5">5 minutos</option></select><button id="attendance-open" class="primary">Abrir chamada</button><button id="attendance-close" class="secondary" hidden>Encerrar chamada</button><button id="attendance-refresh" class="secondary">Atualizar resumo</button></div>
       <p id="attendance-teacher-status" role="status"></p><ul id="attendance-list"></ul><p id="attendance-summary-note" class="small muted"></p><ul id="attendance-distribution"></ul>
     </section>
+    <section class="panel report-panel" id="teacher-report" hidden>
+      <h2 class="report-screen-title">Relatório e exportação</h2><p class="small muted report-screen-title">Gere um retrato dos resultados agregados antes de encerrar a sala. A aplicação não guarda relatórios após a expiração. Use somente dados fictícios.</p>
+      <div class="room-actions report-controls"><button id="report-generate" class="primary">Gerar / atualizar relatório</button><button id="report-csv" class="secondary" disabled>Baixar CSV</button><button id="report-print" class="secondary" disabled>Imprimir / salvar PDF</button></div>
+      <p id="report-status" role="status"></p><div id="report-content" hidden></div>
+    </section>
     <div class="teacher-layout" id="teacher-layout" hidden><div>
       <div class="slide" id="teacher-slide"></div>
       <div class="controls"><button class="secondary" id="prev">← Anterior</button><span id="counter" aria-live="polite"></span><button class="primary" id="next">Próximo →</button></div>
@@ -101,6 +106,6 @@
   </section>
 </main>
 </div>
-<footer class="app-footer"><div>UnciClass · Projeto piloto educacional</div><div class="footer-meta"><span>Desenvolvimento: <strong>Aldemar Araujo</strong></span><span>Data da última atualização: <time id="release-date" datetime="2026-12-15">terça-feira, 15/12/2026</time></span><span>Versão: <strong id="release-version">0.7.0</strong></span><span>URL: <a class="history-link" href="https://bit.ly/unciclass" target="_blank" rel="noopener noreferrer">https://bit.ly/unciclass</a></span><span><a class="history-link" href="/historico.html">Histórico das versões</a></span></div></footer>
+<footer class="app-footer"><div>UnciClass · Projeto piloto educacional</div><div class="footer-meta"><span>Desenvolvimento: <strong>Aldemar Araujo</strong></span><span>Data da última atualização: <time id="release-date" datetime="2026-12-15">terça-feira, 15/12/2026</time></span><span>Versão: <strong id="release-version">0.8.0</strong></span><span>URL: <a class="history-link" href="https://bit.ly/unciclass" target="_blank" rel="noopener noreferrer">https://bit.ly/unciclass</a></span><span><a class="history-link" href="/historico.html">Histórico das versões</a></span></div></footer>
 </body>
 </html>

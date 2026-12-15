@@ -286,3 +286,21 @@ test("frequência: chamadas coexistem com atividades e sessões tardias não sã
   const {attendance}=await (await send(f,code,"attendance",undefined,true)).json();assert.deepEqual(attendance.distribution,[1,1]);
   assert.equal(attendance.participants,2);assert.equal(attendance.checkpoints[0].confirmed,1);
 });
+
+test("relatório: endpoint docente protegido, retrato consistente e exclusão ao encerrar",async()=>{
+  const f=await fixture(),{state:{code}}=await make(f,"Relatório fictício");
+  const a=await custom(f,code,{kind:"multiple",options:["A","B"],correct:0});
+  const {student}=await (await send(f,code,"join",{})).json();
+  await command(f,code,"activity-open",a.id);
+  await send(f,code,"activity-vote",{token:student,activityId:a.id,answer:0});
+  assert.equal((await send(f,code,"report")).status,401);
+  assert.equal((await send(f,code,"report",{token:student})).status,405);
+  const partial=(await (await send(f,code,"report",undefined,true)).json()).report;
+  assert.equal(partial.activities[0].responses,1);assert.equal(partial.activities[0].options,null);
+  await command(f,code,"activity-close",a.id);
+  const response=await send(f,code,"report",undefined,true);assert.equal(response.status,200);assert.equal(response.headers.get("Cache-Control"),"no-store");
+  const {report}=await response.json();assert.equal(report.activities[0].accuracy,100);assert.equal(report.sessions,1);
+  for(const secret of [student,await digest(student),a.id,code])assert.ok(!JSON.stringify(report).includes(secret));
+  await send(f,code,"control",{action:"close"},true);
+  assert.equal((await send(f,code,"report",undefined,true)).status,404);
+});

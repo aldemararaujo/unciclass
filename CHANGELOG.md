@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 0.8.0 | terça-feira, 15/12/2026
+- Painel de relatório atualizado sob demanda, com resultados agregados das atividades, acertos entre respostas e distribuição das confirmações de frequência experimental.
+- Download CSV UTF-8 e impressão ou salvamento PDF pelo navegador. Proteção de células contra fórmulas na exportação.
+- Acesso exclusivamente docente; sem identificadores, textos livres de estudantes ou armazenamento histórico. Exportação antes de encerrar a sala.
+- 47 testes automatizados aprovados, incluindo consolidação de resultados, proteção de CSV, autorização e expiração.
+
 ## 0.7.0 | terça-feira, 15/12/2026
 - Frequência experimental: até cinco chamadas temporárias por sala, duração entre um e cinco minutos, encerramento docente ou automático.
 - Confirmação única por sessão anônima, recuperação após reconexão e resumo agregado restrito ao professor.

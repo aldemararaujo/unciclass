@@ -22,3 +22,9 @@
 
 /attendance-ui.mjs
   Cache-Control: no-cache
+
+/report-ui.mjs
+  Cache-Control: no-cache
+
+/report-format.mjs
+  Cache-Control: no-cache
