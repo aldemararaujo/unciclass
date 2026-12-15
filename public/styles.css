@@ -23,3 +23,23 @@
 .release-card li+li{margin-top:5px}.release-card li::marker{color:var(--teal)}
 .history-source{font-size:13px;color:var(--soft);margin-top:22px;line-height:1.6}
 @media(max-width:700px){.history-main{padding:27px 15px}.history-head{flex-direction:column;gap:12px;margin-bottom:22px}.history-timeline{padding-left:16px;gap:12px}.release-card{padding:17px}.release-card::before{left:-25px;top:26px}.release-head{align-items:flex-start;flex-direction:column;gap:5px}.release-card ul{font-size:14px}.release-head h2{font-size:22px}.history-main .history-head h1{font-size:34px}.topbar .history-back{font-size:12px;padding:9px 11px;min-height:40px}}
+
+/* Planejamento integrado ao histórico */
+.history-nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:25px}
+.history-nav a{min-height:42px}
+.roadmap-section,.publications-section{scroll-margin-top:16px}
+.roadmap-section>h2,.publications-section>h2{font-size:clamp(23px,3vw,29px);font-weight:760;letter-spacing:-.6px;margin:0 0 10px}
+.roadmap-section>p{font-size:14px;line-height:1.6}
+.roadmap-list{list-style:none;padding:0;margin:20px 0;display:grid;gap:0;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow);border-radius:14px;overflow:hidden}
+.roadmap-row{display:grid;grid-template-columns:70px minmax(0,1fr) 120px;align-items:center;gap:13px;padding:13px 17px;border-bottom:1px solid var(--line);font-size:14px}
+.roadmap-row:last-child{border-bottom:0}
+.roadmap-row:has(.next){background:#edf6ee;border-left:4px solid var(--teal);padding-left:13px}
+.roadmap-row strong{font-size:14px;color:var(--teal-dark)}
+.roadmap-status{width:max-content;max-width:100%;padding:5px 8px;border-radius:6px;font-size:12px;font-weight:700;line-height:1.3}
+.roadmap-status.done{color:#20583b;background:#e4f3e9}.roadmap-status.next{color:#76521d;background:#f8edcc}.roadmap-status.planned{color:#53666b;background:#edf1f1}
+.roadmap-details{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0}
+.roadmap-detail{padding:20px;border:1px solid var(--line);border-radius:13px;background:#fff;box-shadow:var(--shadow)}
+.roadmap-detail h3{font-size:17px;margin:0 0 12px;letter-spacing:-.2px}.roadmap-detail ul{padding-left:19px;margin:0;line-height:1.65;font-size:14px}.roadmap-detail li+li{margin-top:5px}.roadmap-detail li::marker{color:var(--teal)}
+.roadmap-priority{grid-column:1/-1;background:#f5faf5;border-color:#96c1af}.roadmap-priority ul{columns:2;column-gap:30px}.roadmap-priority li{break-inside:avoid}
+.publications-section{margin-top:42px;padding-top:26px;border-top:1px solid var(--line)}.publications-section>h2{margin-bottom:22px}
+@media(max-width:700px){.roadmap-row{grid-template-columns:67px 1fr;padding:12px;gap:5px 10px}.roadmap-row:has(.next){padding-left:8px}.roadmap-row .roadmap-status{grid-column:2}.roadmap-details{grid-template-columns:1fr}.roadmap-priority ul{columns:1}.roadmap-detail{padding:16px}}
