@@ -21,3 +21,7 @@ Data: terça-feira, 15/12/2026.
 7. Testar fallback ao perder conexão, quando os recursos síncronos forem implementados.
 
 O servidor de prévia local não emula todos os cabeçalhos nem o comportamento de roteamento do Workers. O teste local não equivale a teste de implantação.
+
+## Validação remota posterior
+
+Terça-feira, 15/12/2026. v0.1.0: primeiro deploy via GitHub Actions (execução 49535147051), 7 testes, serviço publicado e interface demonstrativa validada. v0.2.0: execução 49537440529 concluída com sucesso, 13 testes locais e teste funcional HTTPS em três abas independentes: criação de sala pelo professor, ingresso pelo código, projetor em aba separada, conexão WebSocket, avanço do slide sincronizado, abertura da votação, voto fictício, recarga preservando a resposta, encerramento da votação com contagem agregada e feedback, encerramento da sala refletido nas telas conectadas. A sala de teste foi encerrada. Não foram usados dados de alunos. Ainda não testado em aparelhos físicos distintos, turma de 51 estudantes, condições de rede instável ou autenticação institucional.

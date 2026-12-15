@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.2.1 | terça-feira, 15/12/2026
+- Rodapé com autoria, versão e data da última publicação, atualizada pelos metadados do Worker.
+- Registro da validação das salas em três abas independentes.
+
 ## 0.2.0 | terça-feira, 15/12/2026
 - Salas temporárias com código de oito caracteres, chave de controle e ingresso anônimo.
 - Sincronização via WebSocket hibernável e reconexão com snapshot.

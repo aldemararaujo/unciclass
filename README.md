@@ -1,8 +1,10 @@
-# UnciClass v0.2.0
+# UnciClass v0.2.1
 
 Projeto piloto experimental para apresentações interativas na disciplina Pesquisa em Ciências da Saúde, UNCISAL. Responsável pelo piloto: Aldemar Araujo Castro.
 
 **Acesso:** https://unciclass.aldemararaujocastro.workers.dev
+
+O rodapé apresenta Desenvolvimento: Aldemar Araujo, versão publicada e data da última implantação (horário de Brasília). Na prévia estática, a data é a da versão.
 
 ## Sala de teste
 1. No painel Professor, clique em Criar sala de teste.
