@@ -13,7 +13,7 @@
 - [x] Configuração Wrangler com assets e rota de saúde.
 - [x] Testes Node e prévia HTTP local.
 - [x] Criar ou confirmar acesso ao repositório público. Repositório criado em 15/12/2026, terça-feira; integração GitHub confirmou permissões de leitura e escrita.
-- [ ] Enviar o commit inicial e verificar a visibilidade pública no GitHub.
+- [x] Enviar o commit inicial e verificar a visibilidade pública no GitHub. Os 19 arquivos foram conferidos individualmente na branch main.
 - [ ] Conectar Cloudflare ao repositório, somente com permissões necessárias.
 - [ ] Executar primeiro deploy.
 - [ ] Verificar URL HTTPS, 200 no health, UI e cabeçalhos.

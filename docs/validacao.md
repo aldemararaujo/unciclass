@@ -9,7 +9,7 @@ Data: terça-feira, 15/12/2026.
 - Health retornou service UnciClass, version 0.1.0, status ok e mode demo.
 - Teste visual em navegador real: não concluído. O Chromium disponível no ambiente não iniciou; a renderização, interações e responsividade precisam ser conferidas em navegador funcional.
 - Publicação Cloudflare: não validada. Wrangler não foi instalado e a conta não foi autenticada no ambiente.
-- Na preparação original do pacote, o repositório remoto ainda não estava confirmado. Nesta retomada, em 15/12/2026, terça-feira, o repositório público foi criado e as permissões de administração, leitura e escrita foram confirmadas. Os 7 testes Node foram executados novamente e aprovados.
+- Na preparação original do pacote, o repositório remoto ainda não estava confirmado. Nesta retomada, em 15/12/2026, terça-feira, o repositório público foi criado e as permissões de administração, leitura e escrita foram confirmadas. Os 7 testes Node foram executados novamente e aprovados. Os 19 arquivos do commit de publicação (`6e308c9eed1aeab6419a793c2ed04381b5c85e67`) foram lidos na branch main e comparados com os arquivos revisados, sem divergências.
 
 ## Aceite pendente após publicação
 1. Abrir URL oficial atribuída pela Cloudflare e confirmar HTML, estilos e scripts.
