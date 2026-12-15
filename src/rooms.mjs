@@ -40,7 +40,9 @@ export async function readBody(request,maxBytes=2048){
 }
 const codePattern=/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{8}$/;
 export class Room {
-  constructor(ctx){this.ctx=ctx;this.storage=ctx.storage;}
+  constructor(ctx){this.ctx=ctx;this.storage=ctx.storage;
+    if(typeof WebSocketRequestResponsePair!=="undefined"&&ctx.setWebSocketAutoResponse)ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping","pong"));
+  }
   connected(exclude=null){
     const identities=new Set();
     for(const ws of this.ctx.getWebSockets()){
@@ -69,7 +71,7 @@ export class Room {
     for(const ws of this.ctx.getWebSockets())try{ws.close(1000,"Sala encerrada");}catch{}
   }
   async alarm(){await this.ctx.blockConcurrencyWhile(async()=>{const room=await this.storage.get("room");if(room&&room.expiresAt<=Date.now())await this.end();else if(await this.storage.get("library"))await purgeLibrary(this.storage,Date.now(),true);});}
-  async webSocketMessage(ws){try{ws.close(1008,"Apenas recepção de eventos");}catch{}}
+  async webSocketMessage(ws,message){if(message==="ping"){try{ws.send("pong");}catch{}return;}try{ws.close(1008,"Apenas recepção de eventos");}catch{}}
   async webSocketClose(ws,code,reason){try{ws.close(code,reason);}catch{}await this.connectionChanged(ws);}
   async webSocketError(ws){try{ws.close(1011,"Erro de conexão");}catch{}await this.connectionChanged(ws);}
   async fetch(request){
@@ -124,8 +126,9 @@ export class Room {
       if(method!=="POST")return error("Método não permitido.",405);
       const hash=validToken(body.token)?await digest(body.token):null;
       const student=hash&&Object.hasOwn(room.students,hash)?room.students[hash]:null;
-      if(path==="/join"){
+      if(path==="/join"||path==="/resume"){
         if(student)return json({state:this.snapshot(room),student:body.token,answer:student.answer});
+        if(path==="/resume")return error("Sessão inválida. Entre novamente na sala.",403);
         if(Object.keys(room.students).length>=MAX_STUDENTS)return error("Sala lotada.",409);
         const secret=token();room.students[await digest(secret)]={answer:null};
         room.revision++;await this.storage.put("room",room);this.broadcast(this.snapshot(room));

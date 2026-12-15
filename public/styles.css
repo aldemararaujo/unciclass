@@ -71,3 +71,11 @@
 .pdf-caption{margin:.4rem;font-size:.85rem;text-align:center}
 .student-layout.pdf-layout{grid-template-columns:1fr}
 .create-form select{width:100%;border:1px solid #afc4c7;border-radius:.6rem;background:#fff;color:#153b43;padding:.75rem;font:inherit}
+
+.sync-strip{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
+.sync-strip #room-status{margin:0;flex:1 1 14rem}
+#sync-meta{margin:.35rem 0 0;font-variant-numeric:tabular-nums}
+#room-action-status:empty{display:none}
+#room-action-status{margin:.45rem 0 0;color:#935313}
+.connection-status[data-mode="offline"]{color:#9e3930;font-weight:650}
+.connection-status[data-mode="polling"]{color:#935313;font-weight:650}

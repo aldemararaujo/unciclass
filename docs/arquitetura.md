@@ -33,3 +33,6 @@ O Worker valida a sessão docente antes de listar, criar ou controlar salas. O D
 
 ## v0.4.0
 PDF.js local rasteriza até 20 páginas; biblioteca temporária em Durable Object SQLite separado, sem R2/D1. Três apresentações de até 4 MB, expiração 24 h por alarm; salas só selecionam material com mais de três horas de validade. Os snapshots contêm metadados e índice, não binários; imagens JPEG são entregues por código de sala ativo, sem cache persistente intencional.
+
+## v0.5.0
+WebSocket hibernável com resposta automática ping/pong e estado confirmado no primeiro snapshot. Cliente com timeout de handshake e HTTP, heartbeat, eventos de rede, backoff com jitter e recuperação por snapshot. O endpoint POST /resume exige o token anônimo já existente e devolve apenas a própria resposta. Comandos não são repetidos automaticamente; eventos e respostas de sala anterior são descartados por geração e revisão. A latência é local e não armazenada no servidor.

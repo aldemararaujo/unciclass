@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#153b43">
 <title>UnciClass | Salas interativas</title>
-<link rel="stylesheet" href="/styles.css?release=0.4.0-3">
-<script type="module" src="/app.mjs?release=0.4.0-3"></script>
+<link rel="stylesheet" href="/styles.css?release=0.5.0-1">
+<script type="module" src="/app.mjs?release=0.5.0-1"></script>
 </head>
 <body>
 <header class="topbar">
@@ -22,7 +22,7 @@
     <button class="nav-item" data-view="student"><span class="nav-icon">▤</span> Estudante</button>
     <button class="nav-item" data-view="projector"><span class="nav-icon">▣</span> Projetor</button>
   </nav>
-  <div class="sidebar-foot"><span class="tag">V0.4.0</span><p>Ambiente experimental<br>Sem dados reais</p></div>
+  <div class="sidebar-foot"><span class="tag">V0.5.0</span><p>Ambiente experimental<br>Sem dados reais</p></div>
 </aside>
 <main id="main" tabindex="-1">
   <section class="panel room-panel" id="room-panel" hidden aria-label="Sala virtual">
@@ -35,7 +35,8 @@
     <form id="join-room" class="room-actions" hidden><label for="join-code">Código da sala</label><input id="join-code" type="text" minlength="8" maxlength="8" required spellcheck="false" autocapitalize="characters" autocomplete="off" placeholder="8 caracteres"><button class="primary" type="submit">Entrar</button></form>
     <div id="room-active" class="room-actions" hidden><button class="secondary" id="copy-link">Copiar link para alunos</button><a class="secondary" id="projector-link" target="_blank" rel="noopener noreferrer">Abrir projetor separado</a><button class="secondary" id="leave-room">Sair deste dispositivo</button><button class="secondary danger" id="close-room" hidden>Encerrar sala</button></div>
     <div id="room-share" class="room-share" hidden><canvas id="room-qr" aria-label="QR Code do link para estudantes" role="img"></canvas><div><strong>Ingresso dos estudantes</strong><p class="small muted">Escaneie o QR Code com a câmera do celular ou use o código da sala.</p><a id="student-link" target="_blank" rel="noopener noreferrer">Abrir link de ingresso</a></div></div>
-    <p id="room-status" class="small connection-status" role="status"></p>
+    <div class="sync-strip"><p id="room-status" class="small connection-status" role="status"></p><button id="retry-sync" class="secondary" type="button" hidden>Tentar reconectar</button></div>
+    <p id="sync-meta" class="small muted" hidden></p><p id="room-action-status" class="small" role="status"></p>
   </section>
   <section id="home" class="view">
     <div class="hero">
@@ -82,6 +83,6 @@
   </section>
 </main>
 </div>
-<footer class="app-footer"><div>UnciClass · Projeto piloto educacional</div><div class="footer-meta"><span>Desenvolvimento: <strong>Aldemar Araujo</strong></span><span>Data da última atualização: <time id="release-date" datetime="2026-12-15">terça-feira, 15/12/2026</time></span><span>Versão: <strong id="release-version">0.4.0</strong></span><span>URL: <a class="history-link" href="https://bit.ly/unciclass" target="_blank" rel="noopener noreferrer">https://bit.ly/unciclass</a></span><span><a class="history-link" href="/historico.html">Histórico das versões</a></span></div></footer>
+<footer class="app-footer"><div>UnciClass · Projeto piloto educacional</div><div class="footer-meta"><span>Desenvolvimento: <strong>Aldemar Araujo</strong></span><span>Data da última atualização: <time id="release-date" datetime="2026-12-15">terça-feira, 15/12/2026</time></span><span>Versão: <strong id="release-version">0.5.0</strong></span><span>URL: <a class="history-link" href="https://bit.ly/unciclass" target="_blank" rel="noopener noreferrer">https://bit.ly/unciclass</a></span><span><a class="history-link" href="/historico.html">Histórico das versões</a></span></div></footer>
 </body>
 </html>

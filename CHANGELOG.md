@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 0.5.0 | terça-feira, 15/12/2026
+- Confirmação de conexão mediante snapshot válido e verificação ativa por ping/pong automático, compatível com hibernação.
+- Indicação de ausência de internet, reconexão, consulta alternativa, último contato e tempo de ida e volta.
+- Recuperação da página e da resposta anônima registrada; espera progressiva com aleatoriedade, tempo limite e prevenção de operações duplicadas durante desconexão.
+- 34 testes automatizados aprovados, incluindo perda de rede, recuperação, tempo limite e resposta anônima; testes físicos da v0.4.0 e v0.5.0 permanecem pendentes.
+
 ## 0.4.0 | terça-feira, 15/12/2026
 - Importação direta do PDF de exemplo ou seleção de PDF fictício no navegador, sem transmissão do arquivo original; páginas convertidas em imagens JPEG.
 - Biblioteca docente temporária de até três apresentações, com limite de 20 páginas, 10 MB no arquivo original e 4 MB de imagens por apresentação.

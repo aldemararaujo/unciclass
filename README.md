@@ -1,4 +1,4 @@
-# UnciClass v0.4.0
+# UnciClass v0.5.0
 
 Projeto piloto experimental para apresentações interativas na disciplina Pesquisa em Ciências da Saúde, UNCISAL. Responsável pelo piloto: Aldemar Araujo Castro.
 
@@ -25,6 +25,13 @@ As sessões docentes expiram em oito horas e são revogadas no logout. O código
 - Até três apresentações, 4 MB de imagens por apresentação e 220 kB por página, com expiração em 24 horas. Qualquer pessoa com o código de uma sala ativa pode visualizar as páginas. Não é um repositório acadêmico permanente nem oferece controle institucional.
 - PDF.js empacotado localmente, sem CDN; processamento no navegador. As páginas rasterizadas não preservam texto selecionável, links, animações ou recursos interativos.
 - O quiz demonstrativo permanece apenas nas salas de exemplo.
+
+## Sincronização e conexão instável
+- A indicação verde exige estado válido da sala. A conexão é verificada a cada 20 segundos na aba visível; o tempo de ida e volta informa a latência aproximada do WebSocket, não a latência de exibição de uma página.
+- Durante perda de internet, a última página carregada permanece visível e controles ficam indisponíveis. Quando a conexão volta, o cliente consulta o estado da sala, restaura a sessão e tenta reabrir WebSocket.
+- Reconexões aguardam progressivamente até 30 segundos, com aleatoriedade; não são enviados pings durante ausência de internet. A resposta automática ping/pong não ativa o objeto hibernado.
+- A recuperação autenticada pelo token anônimo não cria outra sessão e recupera a resposta já registrada. Comandos de professor não são reenviados automaticamente.
+- O modo por consulta é mais lento do que a transmissão em tempo real. A operação regular exige testes sob condições físicas de rede e turma completa.
 
 ## Desenvolvimento
 

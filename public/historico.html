@@ -22,12 +22,13 @@
 <li class="roadmap-row"><strong>v0.2.4</strong><span>Salas, sincronização, quiz, histórico e planejamento</span><span class="roadmap-status done">Publicada</span></li>
 <li class="roadmap-row"><strong>v0.3.0</strong><span>Gerenciamento de salas e acesso do professor</span><span class="roadmap-status done">Concluída</span></li>
 <li class="roadmap-row"><strong>v0.4.0</strong><span>Importação de apresentações em PDF</span><span class="roadmap-status done">Publicada</span></li>
-<li class="roadmap-row"><strong>v0.5.0</strong><span>Aprimoramento da sincronização</span><span class="roadmap-status next">Próxima etapa</span></li>
-<li class="roadmap-row"><strong>v0.6.0</strong><span>Atividades interativas</span><span class="roadmap-status planned">Planejada</span></li>
+<li class="roadmap-row"><strong>v0.5.0</strong><span>Aprimoramento da sincronização</span><span class="roadmap-status done">Publicada</span></li>
+<li class="roadmap-row"><strong>v0.6.0</strong><span>Atividades interativas</span><span class="roadmap-status next">Próxima etapa</span></li>
 <li class="roadmap-row"><strong>v0.7.0</strong><span>Controle de frequência</span><span class="roadmap-status planned">Planejada</span></li>
 <li class="roadmap-row"><strong>v0.8.0</strong><span>Relatórios e exportação de resultados</span><span class="roadmap-status planned">Planejada</span></li>
 <li class="roadmap-row"><strong>v0.9.0</strong><span>Segurança, acessibilidade e testes de carga</span><span class="roadmap-status planned">Planejada</span></li>
-<li class="roadmap-row"><strong>v1.0.0</strong><span>Implantação do piloto na disciplina</span><span class="roadmap-status planned">Planejada</span></li></ol><div class="roadmap-details"><article class="roadmap-detail roadmap-priority"><h3>Próxima versão: 0.5.0</h3><ul><li>Validar a importação e a navegação em aparelhos físicos distintos e sob conexão instável.</li><li>Aprimorar reconexão, latência, recuperação e indicadores de sincronização.</li></ul></article>
+<li class="roadmap-row"><strong>v1.0.0</strong><span>Implantação do piloto na disciplina</span><span class="roadmap-status planned">Planejada</span></li></ol><div class="roadmap-details"><article class="roadmap-detail roadmap-priority"><h3>Próxima versão: 0.6.0</h3><ul><li>Atividades interativas: perguntas de múltipla escolha, verdadeiro ou falso e enquetes vinculadas à aula.</li><li>Feedback e resultados coletivos sem dados pessoais.</li></ul></article>
+<article class="roadmap-detail"><h3>Entrega 0.5.0</h3><ul><li>Conexão confirmada somente após receber estado válido; ping/pong automático e indicação do último contato e tempo de ida e volta.</li><li>Reconexão com espera progressiva aleatorizada e consulta de recuperação, respeitando a indisponibilidade de internet.</li><li>Recuperação do slide atual e resposta registrada da sessão anônima, sem criar novos ingressos ao reconectar.</li><li>Testes automatizados de falhas, reconexão e recuperação; validar fisicamente a v0.4.0 e v0.5.0 em conexão instável.</li></ul></article>
 <article class="roadmap-detail"><h3>Entrega 0.4.0</h3><ul><li>Importação de PDF de exemplo, com validação de formato e limite de tamanho.</li><li>Biblioteca docente e seleção da apresentação para a sala.</li><li>Visualização sincronizada de páginas pelo professor, projetor e estudantes.</li><li>Testes de armazenamento, privacidade e consumo do plano gratuito.</li></ul></article>
 <article class="roadmap-detail"><h3>Entrega 0.3.0</h3><ul><li>Autenticação docente experimental, por chave configurada como secret no Worker.</li><li>Painel de aulas, título e descrição, abertura, retomada e encerramento.</li><li>QR Code para ingresso dos estudantes, sem serviço externo.</li><li>Contador de sessões de estudante conectadas e indicador de conexão em tempo real.</li><li>Chave docente ativada; fluxos em três abas validados e teste no celular concluído conforme relato do responsável.</li></ul></article>
 <article class="roadmap-detail"><h3>Como a aula funcionará</h3><ul><li>O professor gerencia a aula e controla a apresentação.</li><li>O servidor UnciClass mantém o estado da sala e sincroniza os dispositivos.</li><li>O projetor exibe a apresentação coletiva.</li><li>Os estudantes acompanham os slides e participam das interações em seus próprios dispositivos.</li></ul></article>
@@ -37,8 +38,17 @@
   <section id="publicacoes" aria-labelledby="publications-title" class="publications-section">
   <h2 id="publications-title">Versões publicadas</h2>
   <ol class="history-timeline" aria-label="Versões em ordem decrescente">
-      <li class="release-card latest"><article aria-labelledby="version-0.4.0">
-        <div class="release-head"><div class="release-version"><h2 id="version-0.4.0">Versão 0.4.0</h2><span class="tag">Mais recente</span></div><time datetime="2026-12-15">terça-feira, 15/12/2026</time></div>
+      <li class="release-card latest"><article aria-labelledby="version-0.5.0">
+        <div class="release-head"><div class="release-version"><h2 id="version-0.5.0">Versão 0.5.0</h2><span class="tag">Mais recente</span></div><time datetime="2026-12-15">terça-feira, 15/12/2026</time></div>
+        <ul>
+          <li>Confirmação de conexão mediante snapshot válido e verificação ativa por ping/pong automático, compatível com hibernação.</li>
+          <li>Indicação de ausência de internet, reconexão, consulta alternativa, último contato e tempo de ida e volta.</li>
+          <li>Recuperação da página e da resposta anônima registrada; espera progressiva com aleatoriedade, tempo limite e prevenção de operações duplicadas durante desconexão.</li>
+          <li>34 testes automatizados aprovados, incluindo perda de rede, recuperação, tempo limite e resposta anônima; testes físicos da v0.4.0 e v0.5.0 permanecem pendentes.</li>
+        </ul>
+      </article></li>
+      <li class="release-card"><article aria-labelledby="version-0.4.0">
+        <div class="release-head"><div class="release-version"><h2 id="version-0.4.0">Versão 0.4.0</h2></div><time datetime="2026-12-15">terça-feira, 15/12/2026</time></div>
         <ul>
           <li>Importação direta do PDF de exemplo ou seleção de PDF fictício no navegador, sem transmissão do arquivo original; páginas convertidas em imagens JPEG.</li>
           <li>Biblioteca docente temporária de até três apresentações, com limite de 20 páginas, 10 MB no arquivo original e 4 MB de imagens por apresentação.</li>
@@ -116,7 +126,7 @@
 </main>
 <footer class="app-footer">
   <div>UnciClass · Projeto piloto educacional</div>
-  <div class="footer-meta"><span>Desenvolvimento: <strong>Aldemar Araujo</strong></span><span>Data da última atualização: <time datetime="2026-12-15">terça-feira, 15/12/2026</time></span><span>Versão: <strong>0.4.0</strong></span><span>URL: <a class="history-link" href="https://bit.ly/unciclass" target="_blank" rel="noopener noreferrer">https://bit.ly/unciclass</a></span></div>
+  <div class="footer-meta"><span>Desenvolvimento: <strong>Aldemar Araujo</strong></span><span>Data da última atualização: <time datetime="2026-12-15">terça-feira, 15/12/2026</time></span><span>Versão: <strong>0.5.0</strong></span><span>URL: <a class="history-link" href="https://bit.ly/unciclass" target="_blank" rel="noopener noreferrer">https://bit.ly/unciclass</a></span></div>
 </footer>
 </body>
 </html>

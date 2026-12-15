@@ -13,3 +13,6 @@
   Cache-Control: no-cache
 /app.mjs
   Cache-Control: no-cache
+
+/room-client.mjs
+  Cache-Control: no-cache

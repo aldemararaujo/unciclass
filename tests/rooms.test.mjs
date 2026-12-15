@@ -155,3 +155,12 @@ test("biblioteca PDF: acesso, formato, seleção, isolamento e navegação",asyn
   assert.equal((await (await f.raw("/library",undefined,headers)).json()).decks.length,0);
   assert.equal((await f.raw("/rooms/"+state.code+"/page/0")).status,404);
 });
+test("recuperação de sessão usa token existente, sem novos ingressos ou resposta alheia",async()=>{
+ const f=await fixture(),{state}=await make(f),c=state.code;
+ const a=await (await send(f,c,"join",{})).json(),b=await (await send(f,c,"join",{})).json();
+ await send(f,c,"control",{action:"slide",slide:1},true);await send(f,c,"control",{action:"open"},true);await send(f,c,"vote",{token:a.student,answer:"b"});
+ const resumed=await (await send(f,c,"resume",{token:a.student})).json();assert.equal(resumed.answer,"b");assert.equal(resumed.student,a.student);assert.equal(resumed.state.participants,2);assert.equal(resumed.state.slide,1);
+ const other=await (await send(f,c,"resume",{token:b.student})).json();assert.equal(other.answer,null);
+ assert.equal((await send(f,c,"resume",{token:"bad"})).status,403);assert.equal((await (await send(f,c,"state")).json()).state.participants,2);
+ const room=f.objects.get("room:"+c).room;let pong;await room.webSocketMessage({send:m=>pong=m},"ping");assert.equal(pong,"pong");
+});

@@ -6,16 +6,22 @@
 | 0.2.4 | Salas, sincronização, quiz, histórico e planejamento | Publicada |
 | 0.3.0 | Gerenciamento de salas e acesso do professor | Concluída |
 | 0.4.0 | Importação de apresentações em PDF | Publicada |
-| 0.5.0 | Aprimoramento da sincronização | Próxima etapa |
-| 0.6.0 | Atividades interativas | Planejada |
+| 0.5.0 | Aprimoramento da sincronização | Publicada |
+| 0.6.0 | Atividades interativas | Próxima etapa |
 | 0.7.0 | Controle de frequência | Planejada |
 | 0.8.0 | Relatórios e exportação de resultados | Planejada |
 | 0.9.0 | Segurança, acessibilidade e testes de carga | Planejada |
 | 1.0.0 | Implantação do piloto na disciplina | Planejada |
 
-## Próxima versão: 0.5.0
-- Validar a importação e a navegação em aparelhos físicos distintos e sob conexão instável.
-- Aprimorar reconexão, latência, recuperação e indicadores de sincronização.
+## Próxima versão: 0.6.0
+- Atividades interativas: perguntas de múltipla escolha, verdadeiro ou falso e enquetes vinculadas à aula.
+- Feedback e resultados coletivos sem dados pessoais.
+
+## Entrega 0.5.0
+- Conexão confirmada somente após receber estado válido; ping/pong automático e indicação do último contato e tempo de ida e volta.
+- Reconexão com espera progressiva aleatorizada e consulta de recuperação, respeitando a indisponibilidade de internet.
+- Recuperação do slide atual e resposta registrada da sessão anônima, sem criar novos ingressos ao reconectar.
+- Testes automatizados de falhas, reconexão e recuperação; validar fisicamente a v0.4.0 e v0.5.0 em conexão instável.
 
 ## Entrega 0.4.0
 - Importação de PDF de exemplo, com validação de formato e limite de tamanho.
