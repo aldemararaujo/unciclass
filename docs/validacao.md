@@ -1,0 +1,23 @@
+# Registro de validação, versão 0.1.0
+
+Data: terça-feira, 15/12/2026.
+
+## Resultados
+- `npm test`: 7 testes aprovados, 0 falhas (health, método, rotas desconhecidas, assets, limites de navegação, telas e feedback da pergunta).
+- `node --check public/app.mjs`: aprovado.
+- Prévia HTTP local: GET /, /styles.css, /app.mjs, /model.mjs e /api/health retornaram 200; /api/unknown retornou 404.
+- Health retornou service UnciClass, version 0.1.0, status ok e mode demo.
+- Teste visual em navegador real: não concluído. O Chromium disponível no ambiente não iniciou; a renderização, interações e responsividade precisam ser conferidas em navegador funcional.
+- Publicação Cloudflare: não validada. Wrangler não foi instalado e a conta não foi autenticada no ambiente.
+- Na preparação original do pacote, o repositório remoto ainda não estava confirmado. Nesta retomada, em 15/12/2026, terça-feira, o repositório público foi criado e as permissões de administração, leitura e escrita foram confirmadas. Os 7 testes Node foram executados novamente e aprovados.
+
+## Aceite pendente após publicação
+1. Abrir URL oficial atribuída pela Cloudflare e confirmar HTML, estilos e scripts.
+2. Conferir `/api/health` via HTTPS.
+3. Testar os quatro destinos de navegação, controle de slide e questionário local.
+4. Conferir celular e desktop, contraste, zoom e foco por teclado.
+5. Confirmar que os cabeçalhos definidos em public/_headers são servidos no deployment.
+6. Registrar a URL e o hash do commit publicado.
+7. Testar fallback ao perder conexão, quando os recursos síncronos forem implementados.
+
+O servidor de prévia local não emula todos os cabeçalhos nem o comportamento de roteamento do Workers. O teste local não equivale a teste de implantação.
