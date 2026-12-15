@@ -12,11 +12,11 @@ export default {
     if(url.pathname==="/api/health"){
       if(request.method!=="GET")return new Response(null,{status:405,headers:{Allow:"GET"}});
       const timestamp=env.CF_VERSION_METADATA?.timestamp;
-      return json({service:"UnciClass",version:"0.8.0",status:"ok",mode:env.ROOMS?"rooms":"demo",...(typeof timestamp==="string"&&Number.isFinite(Date.parse(timestamp))?{updatedAt:timestamp}:{})});
+      return json({service:"UnciClass",version:"0.9.0",status:"ok",mode:env.ROOMS?"rooms":"demo",...(typeof timestamp==="string"&&Number.isFinite(Date.parse(timestamp))?{updatedAt:timestamp}:{})});
     }
     if(url.pathname.startsWith("/api/")){
       const origin=request.headers.get("Origin");
-      if(origin&&origin!==url.origin)return error("Origem não permitida.",403);
+      if((origin&&origin!==url.origin)||request.headers.get("Sec-Fetch-Site")==="cross-site")return error("Origem não permitida.",403);
       const auth=url.pathname.match(/^\/api\/teacher\/(session|login|logout)$/);
       if(auth)return authRoute(request,env,auth[1]);
       if(url.pathname==="/api/library"){
@@ -88,7 +88,8 @@ export default {
       }
       if(action==="control"){
         if(!await authenticated(request,env))return error("Entre como professor.",401);
-        const response=await target.fetch(new Request("https://internal.invalid/internal/control",request));
+        const headers=new Headers(request.headers);headers.delete("Cookie");
+        const response=await target.fetch(new Request("https://internal.invalid/internal/control",new Request(request,{headers})));
         if(response.ok){const data=await response.clone().json();if(data.ended)await directory(env,"remove",{code});}
         return response;
       }

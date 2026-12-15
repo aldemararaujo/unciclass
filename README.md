@@ -1,4 +1,4 @@
-# UnciClass v0.8.0
+# UnciClass v0.9.0
 
 Projeto piloto experimental para apresentações interativas na disciplina Pesquisa em Ciências da Saúde, UNCISAL. Responsável pelo piloto: Aldemar Araujo Castro.
 
@@ -36,6 +36,12 @@ As sessões docentes expiram em oito horas e são revogadas no logout. O código
 - Abra até cinco chamadas de 1 a 5 minutos por sala. Uma fica aberta por vez; encerre manualmente ou aguarde o prazo do servidor. A confirmação exige sessão anônima e ingresso na sala.
 - Uma confirmação por sessão por chamada, idempotente; depois de reconectar, a sessão recupera seu próprio registro. O painel docente autenticado mostra totais e distribuição das chamadas encerradas. Não há nomes, matrículas, localização ou identificadores individuais no painel.
 - Não equivale a frequência acadêmica: uma pessoa pode abrir várias sessões, compartilhar o código ou confirmar remotamente; ingressos tardios aparecem na distribuição sem serem classificados como faltosos. Os dados são temporários e apagados ao encerrar ou expirar a sala. Use apenas testes fictícios até aprovar critérios de presença e governança.
+
+## Segurança e acessibilidade
+- Bloquear novos ingressos impede novas sessões anônimas, mas não impede reconexão, observação pública de uma sala cujo código seja conhecido, ou acesso ao PDF fictício. O código não comprova identidade.
+- Limites: 80 sessões, 100 conexões simultâneas, 10 observadores e duas conexões por sessão. Use somente dados fictícios. Não compartilhe o código fora do grupo.
+- Link de salto, foco visível, alvos de toque e controles de página estáveis. O PDF rasterizado não tem equivalência textual completa; ofereça material acessível separado. Não há certificação WCAG.
+- Execute `npm run test:load` para testar a lógica com 80 sessões em memória; veja o protocolo e limites em `docs/validacao-v0.9.0.md`.
 
 ## Relatórios e exportação
 - No painel docente de uma sala ativa, clique em Gerar / atualizar relatório. O relatório é um retrato da sala em um único instante. Feche as atividades e chamadas antes de gerar a versão final.

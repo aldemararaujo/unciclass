@@ -48,3 +48,8 @@ WebSocket hibernável com resposta automática ping/pong e estado confirmado no 
 ## v0.8.0
 - Endpoint GET de relatório restrito à autenticação docente, calculado de um estado único do Durable Object e entregue sem cache. Não tem identificadores de sala ou estudante, textos de respostas abertas ou itens de nuvem.
 - CSV gerado localmente com BOM UTF-8, delimitador ponto e vírgula e escape de fórmulas; impressão nativa do navegador. Não cria banco de relatórios persistentes.
+
+## v0.9.0
+- Pausa docente de novos ingressos por sala, mantendo retomada de sessões existentes. Limites de 100 conexões abertas, 10 observadores sem token de estudante e duas conexões por sessão de estudante. Metadados públicos permanecem acessíveis por código.
+- JSON com tipo exato, proteção de origem cruzada, remoção de cookie na passagem do comando docente, política de recursos de mesma origem e serialização de uma única mensagem por broadcast.
+- Veja `validacao-v0.9.0.md` para escopo, riscos residuais e teste de carga em memória.

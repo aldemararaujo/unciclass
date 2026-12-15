@@ -10,11 +10,15 @@
 | 0.6.0 | Atividades interativas | Publicada |
 | 0.7.0 | Controle de frequência | Publicada |
 | 0.8.0 | Relatórios e exportação de resultados | Publicada |
-| 0.9.0 | Segurança, acessibilidade e testes de carga | Próxima etapa |
-| 1.0.0 | Implantação do piloto na disciplina | Planejada |
+| 0.9.0 | Segurança, acessibilidade e testes de carga | Publicada |
+| 1.0.0 | Implantação do piloto na disciplina | Próxima etapa |
 
-## Próxima versão: 0.9.0
-- Revisão de segurança e privacidade, acessibilidade, testes de carga e validação de limites do plano gratuito antes do piloto.
+## Próxima versão: 1.0.0
+- Piloto controlado com material fictício, validação em celulares e rede da sala de aula, medição de uso do plano gratuito e definição de governança antes de qualquer dado real ou frequência oficial.
+
+## Entrega 0.9.0
+- Pausa de novos ingressos, limites de conexões repetidas, proteção adicional das rotas e melhorias de teclado e toque.
+- Teste de carga local simulado de 80 sessões; não é benchmark da Cloudflare nem certificação de segurança ou acessibilidade.
 
 ## Entrega 0.8.0
 - Relatório docente sob demanda: retrato atômico de atividades, alternativas, acertos e frequência experimental.

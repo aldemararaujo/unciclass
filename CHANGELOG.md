@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 0.9.0 | terça-feira, 15/12/2026
+- Pausa de novos ingressos sem impedir a retomada das sessões existentes, limites de observadores e conexões repetidas, validação de origem, tipo de conteúdo e cabeçalhos de proteção.
+- Otimização da serialização de eventos e preservação dos controles de página; navegação por teclado, link de salto, foco visível e alvos de toque aprimorados.
+- Teste de carga em memória com 80 sessões, 10 atividades e 5 chamadas, sem enviar tráfego de carga à produção. 52 testes automatizados aprovados. Validação física e capacidade real da rede ainda necessárias.
+
 ## 0.8.0 | terça-feira, 15/12/2026
 - Painel de relatório atualizado sob demanda, com resultados agregados das atividades, acertos entre respostas e distribuição das confirmações de frequência experimental.
 - Download CSV UTF-8 e impressão ou salvamento PDF pelo navegador. Proteção de células contra fórmulas na exportação.

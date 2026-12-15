@@ -75,9 +75,13 @@ export class ActivityUI{
   }
   teacherList(){
     const list=$("activity-list"),state=this.room.state,active=state?.activity;
+    const blocked=this.isBusy()||!this.room.canAct(),running=active?.status==="open"||state?.quiz==="open";
+    const signature=JSON.stringify([state?.code,blocked,running,active?.id,active?.status,active?.total,this.items]);
+    if(this.listSignature===signature)return;
+    this.listSignature=signature;
+    const focus=list.contains(document.activeElement)?document.activeElement.dataset.focusKey:null;
     list.replaceChildren();
     if(!this.items.length){list.append(node("p","Nenhuma atividade cadastrada.","small muted"));return;}
-    const blocked=this.isBusy()||!this.room.canAct(),running=active?.status==="open"||state?.quiz==="open";
     for(const a of this.items){
       const card=node("article",undefined,"activity-card"),actions=node("div",undefined,"room-actions");
       const current=active?.id===a.id;
@@ -94,18 +98,20 @@ export class ActivityUI{
         if(!this.review.has(a.id))this.review.set(a.id,new Set(a.approved));
         const selected=this.review.get(a.id),choices=node("div",undefined,"activity-review");
         for(const response of a.candidates){
-          const label=node("label"),input=node("input");input.type="checkbox";input.checked=selected.has(response.id);input.disabled=blocked;
+          const label=node("label"),input=node("input");input.type="checkbox";input.dataset.focusKey="review:"+a.id+":"+response.id;input.checked=selected.has(response.id);input.disabled=blocked;
           input.addEventListener("change",()=>{if(input.checked&&selected.size>=20){input.checked=false;$("activity-status").textContent="Selecione até 20 respostas.";return;}if(input.checked)selected.add(response.id);else selected.delete(response.id);});
           label.append(input,node("span",response.value));choices.append(label);
         }
         card.append(choices,button("Publicar respostas selecionadas",()=>this.action("activity-publish",{activityId:a.id,approved:[...selected]}),blocked));
       }
+      for(const b of card.querySelectorAll("button"))b.dataset.focusKey=a.id+":"+b.textContent;
       list.append(card);
     }
+    if(focus){const next=Array.from(list.querySelectorAll("[data-focus-key]")).find(e=>e.dataset.focusKey===focus&&!e.disabled);next?.focus({preventScroll:true});}
   }
   student(a){
     $("student-activity-title").textContent=names[a.kind];
-    $("student-activity-prompt").textContent=a.prompt;
+    if($("student-activity-prompt").textContent!==a.prompt)$("student-activity-prompt").textContent=a.prompt;
     const form=$("student-activity-form"),field=$("student-activity-fields");
     const response=this.room.activityResponse?.activityId===a.id?this.room.activityResponse:null;
     if(this.studentId!==a.id){

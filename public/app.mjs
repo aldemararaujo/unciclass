@@ -1,15 +1,15 @@
 import {slides,views,assess} from "./model.mjs";
 import {drawQR} from "./qr.mjs";
-import {RoomClient} from "./room-client.mjs?release=0.8.0-1";
-import {ActivityUI} from "./activities-ui.mjs?release=0.8.0-1";
-import {AttendanceUI} from "./attendance-ui.mjs?release=0.8.0-1";
-import {ReportUI} from "./report-ui.mjs?release=0.8.0-1";
+import {RoomClient} from "./room-client.mjs?release=0.9.0-1";
+import {ActivityUI} from "./activities-ui.mjs?release=0.9.0-1";
+import {AttendanceUI} from "./attendance-ui.mjs?release=0.9.0-1";
+import {ReportUI} from "./report-ui.mjs?release=0.9.0-1";
 const $=id=>document.getElementById(id);
 // A deployment may briefly mix cached HTML with newer JavaScript.
-if(!$("pdf-library")||!$("pdf-sample")||!$("deck-select")||!$("sync-meta")||!$("teacher-activities")||!$("student-activity")||!$("projector-activity")||!$("teacher-attendance")||!$("student-attendance")||!$("projector-attendance")||!$("teacher-report")){
+if(!$("pdf-library")||!$("pdf-sample")||!$("deck-select")||!$("sync-meta")||!$("teacher-activities")||!$("student-activity")||!$("projector-activity")||!$("teacher-attendance")||!$("student-attendance")||!$("projector-attendance")||!$("teacher-report")||!$("join-lock")){
   const next=new URL(location.href);
-  if(next.searchParams.get("release")!=="0.8.0-1"){
-    next.searchParams.set("release","0.8.0-1");location.replace(next.href);
+  if(next.searchParams.get("release")!=="0.9.0-1"){
+    next.searchParams.set("release","0.9.0-1");location.replace(next.href);
   }else{
     const message=document.createElement("p");message.setAttribute("role","alert");message.textContent="Atualização em andamento. Recarregue a página para acessar a versão mais recente.";document.getElementById("main")?.prepend(message);
   }
@@ -79,16 +79,27 @@ function renderDashboard(){
   $("login-form").hidden=!authReady||auth;
   $("login-form").querySelector("button").disabled=busy;
   $("teacher-layout").hidden=!auth||room.session?.role!=="teacher"||!room.state;
-  const list=$("room-list");list.replaceChildren();
-  if(!rooms.length){const p=document.createElement("p");p.className="muted small";p.textContent="Nenhuma sala ativa. Abra uma sala para começar.";list.append(p);}
-  for(const item of rooms){
-    const row=document.createElement("div");row.className="room-row";
-    const info=document.createElement("div"),title=document.createElement("strong"),meta=document.createElement("p");
-    title.textContent=item.title;meta.className="small muted";meta.textContent=item.code+" · "+item.connected+" conectados / "+item.participants+" ingressos";
-    info.append(title,meta);
-    const b=document.createElement("button");b.className="secondary";b.type="button";b.textContent=room.state?.code===item.code&&room.session?.role==="teacher"?"Sala selecionada":"Gerenciar aula";b.disabled=busy||b.textContent==="Sala selecionada";
-    b.addEventListener("click",()=>run(()=>room.join(item.code,"teacher")));row.append(info,b);list.append(row);
+  const list=$("room-list");
+  if(!rooms.length){if(!list.querySelector(".empty-rooms")){const p=document.createElement("p");p.className="muted small empty-rooms";p.textContent="Nenhuma sala ativa. Abra uma sala para começar.";list.replaceChildren(p);}return;}
+  list.querySelector(".empty-rooms")?.remove();
+  const prior=new Map(Array.from(list.children).map(row=>[row.dataset.code,row]));
+  for(const [index,item] of rooms.entries()){
+    let row=prior.get(item.code);
+    if(!row){
+      row=document.createElement("div");row.className="room-row";row.dataset.code=item.code;
+      const info=document.createElement("div"),title=document.createElement("strong"),meta=document.createElement("p");
+      meta.className="small muted";info.append(title,meta);
+      const b=document.createElement("button");b.className="secondary";b.type="button";b.addEventListener("click",()=>run(()=>room.join(item.code,"teacher")));row.append(info,b);
+    }
+    prior.delete(item.code);
+    const title=row.querySelector("strong"),meta=row.querySelector("p"),b=row.querySelector("button"),detail=item.code+" · "+item.connected+" conectados / "+item.participants+" ingressos";
+    if(title.textContent!==item.title)title.textContent=item.title;
+    if(meta.textContent!==detail)meta.textContent=detail;
+    const selected=room.state?.code===item.code&&room.session?.role==="teacher",label=selected?"Sala selecionada":"Gerenciar aula";
+    if(b.textContent!==label)b.textContent=label;b.disabled=busy||selected;
+    if(list.children[index]!==row)list.insertBefore(row,list.children[index]||null);
   }
+  for(const row of prior.values())row.remove();
 }
 function renderRoom(){
   const state=room.state,active=!!state&&!!room.session&&room.session.role===view,host=active&&view==="teacher"&&auth,pending=!!room.session&&room.session.role===view&&!state;
@@ -102,6 +113,10 @@ function renderRoom(){
   $("room-description").textContent=active?((state.description?state.description+" · ":"")+state.connected+" conectado(s) agora · "+state.participants+" sessão(ões) de estudante · Expira às "+new Intl.DateTimeFormat("pt-BR",{timeZone:"America/Sao_Paulo",hour:"2-digit",minute:"2-digit"}).format(new Date(state.expiresAt))):pending?"Aguardando recuperação da conexão.":view==="teacher"?"Abra uma sala com os dados fictícios da aula.":"Digite o código informado pelo professor.";
   $("room-code").textContent=active||pending?room.session.code:"";
   $("close-room").hidden=!host;
+  $("join-lock").hidden=!host; $("join-lock").disabled=busy||!room.canAct();
+  $("join-lock").textContent=state?.joinLocked?"Liberar novos ingressos":"Bloquear novos ingressos";
+  const lockStatus=active&&state.joinLocked?"Novos ingressos pausados. Sessões existentes podem reconectar e participar.":"";
+  $("join-lock-status").hidden=!lockStatus;if($("join-lock-status").textContent!==lockStatus)$("join-lock-status").textContent=lockStatus;
   $("leave-room").hidden=host||view==="teacher";
   $("copy-link").hidden=!active;
   $("projector-link").hidden=!host;
@@ -150,9 +165,13 @@ function render(){
   $("counter").textContent="Página "+(current+1)+" de "+pageCount();
   const blocked=busy||!!room.state&&(room.session?.role!=="teacher"||!auth||!room.canAct());
   $("prev").disabled=blocked||current===0;$("next").disabled=blocked||current===pageCount()-1;
-  $("thumbnails").replaceChildren(...Array.from({length:pageCount()},(_,index)=>{
-    const b=document.createElement("button");b.className="thumb";b.type="button";b.textContent=room.state?.deck?"Página "+(index+1):(index+1)+". "+slides[index].title;b.setAttribute("aria-current",String(index===current));b.disabled=blocked;b.addEventListener("click",()=>setSlide(index));return b;
-  }));
+  const thumbs=$("thumbnails"),thumbKey=(room.state?.deck?"pdf":"demo")+":"+pageCount();
+  if(thumbs.dataset.key!==thumbKey){
+    thumbs.dataset.key=thumbKey;thumbs.replaceChildren(...Array.from({length:pageCount()},(_,index)=>{
+      const b=document.createElement("button");b.className="thumb";b.type="button";b.textContent=room.state?.deck?"Página "+(index+1):(index+1)+". "+slides[index].title;b.addEventListener("click",()=>setSlide(index));return b;
+    }));
+  }
+  Array.from(thumbs.children).forEach((b,index)=>{if(index===current)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");b.disabled=blocked;});
   renderRoom();
 }
 async function run(action){
@@ -177,6 +196,7 @@ function show(target,changeHash=true){
   render();
 }
 document.querySelectorAll("[data-view],[data-go]").forEach(b=>b.addEventListener("click",()=>{show(b.dataset.view||b.dataset.go);$("main").focus({preventScroll:true});}));
+document.querySelector(".skip-link").addEventListener("click",e=>{e.preventDefault();$("main").focus();$("main").scrollIntoView({block:"start"});});
 window.addEventListener("hashchange",()=>show(location.hash.slice(1),false));
 $("prev").addEventListener("click",()=>setSlide(current-1));
 $("next").addEventListener("click",()=>setSlide(current+1));
@@ -243,6 +263,7 @@ $("create-form").addEventListener("submit",e=>{e.preventDefault();run(async()=>{
 $("join-room").addEventListener("submit",e=>{e.preventDefault();const code=$("join-code").value.trim().toUpperCase();run(()=>room.join(code,view==="student"?"student":"projector"));});
 $("copy-link").addEventListener("click",async()=>{if(!room.session)return;const link=location.origin+"/?room="+room.session.code+"#student";try{await navigator.clipboard.writeText(link);$("room-action-status").textContent="Link dos estudantes copiado.";}catch{$("room-action-status").textContent="Link para alunos: "+link;}});
 $("leave-room").addEventListener("click",()=>{if(room.session?.role!=="teacher"){history.replaceState(null,"",location.pathname+location.hash);room.leave();}});
+$("join-lock").addEventListener("click",()=>run(()=>room.control("join-lock",{locked:!room.state?.joinLocked})));
 $("close-room").addEventListener("click",()=>{if(window.confirm("Encerrar a sala e excluir as respostas temporárias? Se precisar dos resultados, exporte o relatório antes de encerrar."))run(async()=>{await room.control("close");await refreshRooms();history.replaceState(null,"",location.pathname+location.hash);});});
 $("open-quiz").addEventListener("click",()=>run(()=>room.control("open")));
 $("reveal-quiz").addEventListener("click",()=>run(()=>room.control("reveal")));

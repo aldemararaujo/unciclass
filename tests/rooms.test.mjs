@@ -304,3 +304,36 @@ test("relatório: endpoint docente protegido, retrato consistente e exclusão ao
   await send(f,code,"control",{action:"close"},true);
   assert.equal((await send(f,code,"report",undefined,true)).status,404);
 });
+
+test("segurança: pausa ingresso, permite retomada e exige autenticação para reabrir",async()=>{
+  const f=await fixture(),{state:{code}}=await make(f);
+  const {student}=await (await send(f,code,"join",{})).json();
+  const action={action:"join-lock",locked:true};
+  assert.equal((await send(f,code,"control",action)).status,401);
+  assert.equal((await send(f,code,"control",{action:"join-lock",locked:"true"},true)).status,400);
+  const {state}=await (await send(f,code,"control",action,true)).json();assert.equal(state.joinLocked,true);
+  assert.equal((await send(f,code,"join",{})).status,409);
+  assert.equal((await send(f,code,"resume",{token:student})).status,200);
+  assert.equal((await send(f,code,"join",{token:student})).status,200);
+  const repeat=(await (await send(f,code,"control",action,true)).json()).state;assert.equal(repeat.revision,state.revision);
+  await send(f,code,"control",{action:"join-lock",locked:false},true);
+  assert.equal((await send(f,code,"join",{})).status,201);
+});
+test("segurança: origem cruzada, MIME inválido e limites de conexões",async()=>{
+  const f=await fixture(),{state:{code}}=await make(f);
+  assert.equal((await send(f,code,"state",undefined,false)).status,200);
+  assert.equal((await f.api("/"+code+"/state",undefined,false,{"Sec-Fetch-Site":"cross-site"})).status,403);
+  assert.equal((await f.api("/"+code+"/join",{},false,{"Content-Type":"application/jsonx"})).status,400);
+  const {student}=await (await send(f,code,"join",{})).json();
+  const ctx=f.objects.get("room:"+code).ctx,hash=await digest(student);
+  const socket=(studentHash)=>({readyState:1,deserializeAttachment:()=>({studentHash})});
+  // Rejection happens before creating the runtime-specific WebSocketPair.
+  ctx.sockets=Array.from({length:10},()=>socket(null));
+  const headers={Upgrade:"websocket","Sec-WebSocket-Protocol":"unciclass"};
+  assert.equal((await f.api("/"+code+"/events",undefined,false,headers)).status,429);
+  ctx.sockets=[socket(hash),socket(hash)];
+  assert.equal((await f.api("/"+code+"/events",undefined,false,{...headers,"Sec-WebSocket-Protocol":"unciclass, student."+student})).status,429);
+  ctx.sockets=Array.from({length:100},()=>socket(null));
+  assert.equal((await f.api("/"+code+"/events",undefined,false,headers)).status,429);
+  const res=await send(f,code,"state");assert.equal(res.headers.get("Cross-Origin-Resource-Policy"),"same-origin");assert.equal(res.headers.get("Referrer-Policy"),"no-referrer");
+});

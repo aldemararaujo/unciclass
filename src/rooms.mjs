@@ -6,7 +6,7 @@ import {directoryAction} from "./teacher.mjs";
 import {slides} from "../public/model.mjs";
 
 export const ROOM_TTL=3*60*60*1000;
-export const MAX_STUDENTS=80;
+export const MAX_STUDENTS=80,MAX_CONNECTIONS=100,MAX_OBSERVERS=10,MAX_PER_SESSION=2;
 const alphabet="23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 export function roomCode(){
   return Array.from(crypto.getRandomValues(new Uint8Array(8)),n=>alphabet[n%32]).join("");
@@ -19,19 +19,19 @@ export async function digest(value){
   return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value))),n=>n.toString(16).padStart(2,"0")).join("");
 }
 export function json(data,status=200,extra={}){
-  return Response.json(data,{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff",...extra}});
+  return Response.json(data,{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Cross-Origin-Resource-Policy":"same-origin","Referrer-Policy":"no-referrer",...extra}});
 }
 export const error=(message,status=400)=>json({error:message},status);
 export function publicState(room,connected=0){
   const counts={a:0,b:0,c:0};
   for(const p of Object.values(room.students))if(p.answer in counts)counts[p.answer]++;
   return {code:room.code,slide:room.slide,revision:room.revision,quiz:room.quiz,
-    title:room.title||"Fundamentos da pesquisa",description:room.description||"",connected,participants:Object.keys(room.students).length,
+    title:room.title||"Fundamentos da pesquisa",description:room.description||"",joinLocked:!!room.joinLocked,connected,participants:Object.keys(room.students).length,
     answers:Object.values(counts).reduce((a,b)=>a+b,0),
     counts:room.quiz==="closed"?counts:null,activity:publicActivity(room),activityCount:room.activities?.length||0,attendance:publicAttendance(room),deck:room.deck||null,expiresAt:room.expiresAt};
 }
 export async function readBody(request,maxBytes=2048){
-  if(!request.headers.get("content-type")?.toLowerCase().startsWith("application/json"))throw Error("Formato inválido.");
+  if(request.headers.get("content-type")?.split(";")[0].trim().toLowerCase()!=="application/json")throw Error("Formato inválido.");
   if(Number(request.headers.get("content-length"))>maxBytes)throw Error("Mensagem muito grande.");
   const reader=request.body?.getReader(); if(!reader)throw Error("Mensagem ausente.");
   const chunks=[];let size=0;
@@ -63,8 +63,9 @@ export class Room {
     });
   }
   broadcast(state){
+    const message=JSON.stringify(state);
     for(const ws of this.ctx.getWebSockets()){
-      try{ws.send(JSON.stringify(state));}catch{try{ws.close(1011,"Erro de conexão");}catch{}}
+      try{ws.send(message);}catch{try{ws.close(1011,"Erro de conexão");}catch{}}
     }
   }
   async end(){
@@ -115,7 +116,8 @@ export class Room {
       if(path==="/internal/activities"&&method==="GET"&&room.managed)return json({activities:teacherActivities(room)});
       if(path==="/events"&&method==="GET"){
         if(request.headers.get("Upgrade")?.toLowerCase()!=="websocket")return error("WebSocket necessário.",426);
-        if(this.ctx.getWebSockets().length>=100)return error("Limite de conexões atingido.",429);
+        const sockets=this.ctx.getWebSockets().filter(ws=>ws.readyState===1);
+        if(sockets.length>=MAX_CONNECTIONS)return error("Limite de conexões atingido.",429);
         const offered=(request.headers.get("Sec-WebSocket-Protocol")||"").split(",").map(x=>x.trim());
         const credential=offered.find(x=>x.startsWith("student."))?.slice(8);
         let studentHash=null;
@@ -124,6 +126,8 @@ export class Room {
           studentHash=await digest(credential);
           if(!Object.hasOwn(room.students,studentHash))return error("Sessão de estudante inválida.",403);
         }
+        const same=sockets.filter(ws=>(ws.deserializeAttachment?.()?.studentHash||null)===studentHash).length;
+        if(same>=(studentHash?MAX_PER_SESSION:MAX_OBSERVERS))return error("Limite de conexões desta sessão ou de observadores atingido.",429);
         const pair=new WebSocketPair(),[client,server]=Object.values(pair);
         this.ctx.acceptWebSocket(server);
         server.serializeAttachment({studentHash});
@@ -137,6 +141,7 @@ export class Room {
       if(path==="/join"||path==="/resume"){
         if(student)return json({state:this.snapshot(room),student:body.token,answer:student.answer,activityResponse:privateResponse(room,student),attendanceConfirmed:ownAttendance(student)});
         if(path==="/resume")return error("Sessão inválida. Entre novamente na sala.",403);
+        if(room.joinLocked)return error("Novos ingressos estão pausados pelo professor.",409);
         if(Object.keys(room.students).length>=MAX_STUDENTS)return error("Sala lotada.",409);
         const secret=token();room.students[await digest(secret)]={answer:null};
         room.revision++;await this.storage.put("room",room);this.broadcast(this.snapshot(room));
@@ -182,6 +187,10 @@ export class Room {
         return json({state:this.snapshot(room),activities:teacherActivities(room)});
       }
       switch(body.action){
+        case "join-lock":
+          if(typeof body.locked!=="boolean")return error("Estado de ingresso inválido.");
+          if(!!room.joinLocked===body.locked)return json({state:this.snapshot(room)});
+          room.joinLocked=body.locked;break;
         case "slide":
           if(!Number.isInteger(body.slide)||body.slide<0||body.slide>=(room.deck?.pages||slides.length))return error("Slide inválido.");
           room.slide=body.slide;break;

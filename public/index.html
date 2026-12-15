@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#153b43">
 <title>UnciClass | Salas interativas</title>
-<link rel="stylesheet" href="/styles.css?release=0.8.0-1">
-<script type="module" src="/app.mjs?release=0.8.0-1"></script>
+<link rel="stylesheet" href="/styles.css?release=0.9.0-1">
+<script type="module" src="/app.mjs?release=0.9.0-1"></script>
 </head>
 <body>
+<a href="#main" class="skip-link">Pular para o conteúdo principal</a>
 <header class="topbar">
   <a class="logo" href="/" aria-label="UnciClass, início"><span class="mark">U<span>C</span></span><span>UnciClass<small>Pesquisa em Ciências da Saúde</small></span></a>
   <div class="status"><span class="dot" id="status-dot"></span><span id="status-text" role="status">Verificando serviço</span></div>
@@ -22,7 +23,7 @@
     <button class="nav-item" data-view="student"><span class="nav-icon">▤</span> Estudante</button>
     <button class="nav-item" data-view="projector"><span class="nav-icon">▣</span> Projetor</button>
   </nav>
-  <div class="sidebar-foot"><span class="tag">V0.8.0</span><p>Ambiente experimental<br>Sem dados reais</p></div>
+  <div class="sidebar-foot"><span class="tag">V0.9.0</span><p>Ambiente experimental<br>Sem dados reais</p></div>
 </aside>
 <main id="main" tabindex="-1">
   <section class="panel room-panel" id="room-panel" hidden aria-label="Sala virtual">
@@ -33,10 +34,10 @@
       <label for="deck-select">Apresentação</label><select id="deck-select"><option value="">Demonstração de pesquisa (3 slides)</option></select><button class="primary" id="create-room" type="submit">Abrir sala</button><p class="small muted">Use dados fictícios. O título e a descrição serão visíveis aos participantes.</p>
     </form></div>
     <form id="join-room" class="room-actions" hidden><label for="join-code">Código da sala</label><input id="join-code" type="text" minlength="8" maxlength="8" required spellcheck="false" autocapitalize="characters" autocomplete="off" placeholder="8 caracteres"><button class="primary" type="submit">Entrar</button></form>
-    <div id="room-active" class="room-actions" hidden><button class="secondary" id="copy-link">Copiar link para alunos</button><a class="secondary" id="projector-link" target="_blank" rel="noopener noreferrer">Abrir projetor separado</a><button class="secondary" id="leave-room">Sair deste dispositivo</button><button class="secondary danger" id="close-room" hidden>Encerrar sala</button></div>
+    <div id="room-active" class="room-actions" hidden><button class="secondary" id="copy-link">Copiar link para alunos</button><a class="secondary" id="projector-link" target="_blank" rel="noopener noreferrer">Abrir projetor separado</a><button class="secondary" id="leave-room">Sair deste dispositivo</button><button class="secondary" id="join-lock" hidden>Bloquear novos ingressos</button><button class="secondary danger" id="close-room" hidden>Encerrar sala</button></div>
     <div id="room-share" class="room-share" hidden><canvas id="room-qr" aria-label="QR Code do link para estudantes" role="img"></canvas><div><strong>Ingresso dos estudantes</strong><p class="small muted">Escaneie o QR Code com a câmera do celular ou use o código da sala.</p><a id="student-link" target="_blank" rel="noopener noreferrer">Abrir link de ingresso</a></div></div>
     <div class="sync-strip"><p id="room-status" class="small connection-status" role="status"></p><button id="retry-sync" class="secondary" type="button" hidden>Tentar reconectar</button></div>
-    <p id="sync-meta" class="small muted" hidden></p><p id="room-action-status" class="small" role="status"></p>
+    <p id="join-lock-status" class="small muted" role="status" hidden></p><p id="sync-meta" class="small muted" hidden></p><p id="room-action-status" class="small" role="status"></p>
   </section>
   <section id="home" class="view">
     <div class="hero">
@@ -59,7 +60,7 @@
     <section class="panel" id="teacher-login" hidden><h2>Acesso do professor</h2><p id="auth-status" class="small muted" role="status">Verificando acesso.</p><form id="login-form" class="create-form" hidden><label for="access-key">Chave de acesso docente</label><input id="access-key" type="password" autocomplete="current-password" required maxlength="256"><button class="primary" type="submit">Entrar</button></form></section>
     <section class="panel" id="pdf-library" hidden>
       <h2>Biblioteca de apresentações</h2>
-      <p class="small muted">Até três apresentações, 20 páginas por PDF, arquivo de até 10 MB. Somente exemplos fictícios. As imagens das páginas ficam disponíveis por 24 horas; qualquer pessoa com o código da sala pode visualizá-las. O original não é enviado.</p>
+      <p class="small muted">Até três apresentações, 20 páginas por PDF, arquivo de até 10 MB. Somente exemplos fictícios. As imagens das páginas ficam disponíveis por 24 horas; qualquer pessoa com o código da sala pode visualizá-las. O original não é enviado. As páginas são imagens e não têm leitura integral por leitores de tela; disponibilize separadamente um material acessível.</p>
       <form id="pdf-form" class="create-form"><label for="pdf-title">Título da apresentação</label><input id="pdf-title" required maxlength="100" placeholder="Ex.: Aula fictícia de pesquisa"><label for="pdf-file">Arquivo PDF</label><input id="pdf-file" type="file" accept="application/pdf,.pdf" required><button class="primary" id="pdf-import" type="submit">Importar PDF</button></form>
       <div class="room-actions"><button class="secondary" type="button" id="pdf-sample">Importar PDF de exemplo</button><a class="history-link small" href="/exemplo-ficticio.pdf" download>Baixar PDF fictício de exemplo (3 páginas)</a></div><p id="pdf-status" class="small" role="status"></p><div id="pdf-list"></div>
     </section>
@@ -98,7 +99,7 @@
     <label><input type="radio" name="answer" value="b"> Estudo transversal</label>
     <label><input type="radio" name="answer" value="c"> Relato de caso</label>
     </fieldset><button class="primary" type="submit">Conferir resposta</button><div id="feedback" role="status"></div><p class="small muted" id="quiz-note">A resposta permanece apenas nesta página.</p></form></div>
-    <section id="student-activity" class="panel activity-panel" hidden><h2 id="student-activity-title">Atividade</h2><p id="student-activity-prompt"></p><form id="student-activity-form"><fieldset id="student-activity-fields"><legend class="sr-only">Sua resposta</legend></fieldset><button id="student-activity-submit" class="primary" type="submit">Enviar resposta</button></form><p id="student-activity-feedback" role="status"></p><p class="small muted">Não informe nomes, matrículas ou dados pessoais. Uma resposta por sessão anônima.</p><div id="student-activity-results"></div></section>
+    <section id="student-activity" class="panel activity-panel" hidden><h2 id="student-activity-title">Atividade</h2><p id="student-activity-prompt" aria-live="polite"></p><form id="student-activity-form"><fieldset id="student-activity-fields"><legend class="sr-only">Sua resposta</legend></fieldset><button id="student-activity-submit" class="primary" type="submit">Enviar resposta</button></form><p id="student-activity-feedback" role="status"></p><p class="small muted">Não informe nomes, matrículas ou dados pessoais. Uma resposta por sessão anônima.</p><div id="student-activity-results"></div></section>
   </section>
   <section id="projector" class="view" hidden>
     <div class="section-head"><div><p class="eyebrow">TELA COLETIVA</p><h1>Modo projetor</h1><p id="projector-title">Apresentação selecionada</p></div><button class="secondary" id="fullscreen">Tela cheia</button></div><section class="panel attendance-panel" id="projector-attendance" hidden><h2>Confirmação de presença</h2><p id="attendance-projector-current" role="status"></p></section><div class="slide projector-slide" id="projector-slide"></div>
@@ -106,6 +107,6 @@
   </section>
 </main>
 </div>
-<footer class="app-footer"><div>UnciClass · Projeto piloto educacional</div><div class="footer-meta"><span>Desenvolvimento: <strong>Aldemar Araujo</strong></span><span>Data da última atualização: <time id="release-date" datetime="2026-12-15">terça-feira, 15/12/2026</time></span><span>Versão: <strong id="release-version">0.8.0</strong></span><span>URL: <a class="history-link" href="https://bit.ly/unciclass" target="_blank" rel="noopener noreferrer">https://bit.ly/unciclass</a></span><span><a class="history-link" href="/historico.html">Histórico das versões</a></span></div></footer>
+<footer class="app-footer"><div>UnciClass · Projeto piloto educacional</div><div class="footer-meta"><span>Desenvolvimento: <strong>Aldemar Araujo</strong></span><span>Data da última atualização: <time id="release-date" datetime="2026-12-15">terça-feira, 15/12/2026</time></span><span>Versão: <strong id="release-version">0.9.0</strong></span><span>URL: <a class="history-link" href="https://bit.ly/unciclass" target="_blank" rel="noopener noreferrer">https://bit.ly/unciclass</a></span><span><a class="history-link" href="/historico.html">Histórico das versões</a></span></div></footer>
 </body>
 </html>

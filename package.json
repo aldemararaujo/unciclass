@@ -1,11 +1,12 @@
 {
   "name": "unciclass",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "type": "module",
   "scripts": {
     "preview": "node scripts/preview.mjs",
     "test": "node --test",
+    "test:load": "node --test tests/load.test.mjs",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "history": "node scripts/generate-history.mjs",
