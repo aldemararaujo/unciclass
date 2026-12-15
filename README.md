@@ -1,59 +1,39 @@
-# UnciClass v0.1.0
+# UnciClass v0.2.0
 
-Projeto piloto de apresentações interativas para a disciplina Pesquisa em Ciências da Saúde, UNCISAL. Responsável pelo piloto: Aldemar Araujo Castro.
+Projeto piloto experimental para apresentações interativas na disciplina Pesquisa em Ciências da Saúde, UNCISAL. Responsável pelo piloto: Aldemar Araujo Castro.
 
-**Situação:** especificação inicial consolidada e base técnica de demonstração executável. Não é ainda uma plataforma multiusuário. A identidade visual é própria e provisória, sem logotipo institucional. O repositório público foi criado em https://github.com/aldemararaujo/unciclass. Nenhum serviço Cloudflare foi provisionado ainda.
+**Acesso:** https://unciclass.aldemararaujocastro.workers.dev
 
-## Executar localmente
+## Sala de teste
+1. No painel Professor, clique em Criar sala de teste.
+2. Compartilhe o código de oito caracteres ou o link com participantes fictícios. Abra o projetor em outra aba/dispositivo.
+3. Os slides acompanham os comandos do criador. No slide 2, abra a votação e depois encerre para mostrar as contagens agregadas.
+4. Encerre a sala para excluir a sessão e respostas da aplicação. A sala expira automaticamente após três horas. A capacidade é de 80 sessões de estudante e 100 conexões simultâneas; o limite global é 40 criações por hora.
 
-Requisitos: Node.js 22 ou superior. Não há dependências necessárias para a demonstração e os testes locais.
+O código é de ingresso; somente a chave aleatória do criador, guardada no armazenamento da sessão do navegador, permite comandos administrativos. Fechar a aba que contém a chave pode impedir o controle. Não existe autenticação institucional, controle nominal de participantes, presença ou avaliação formal. Não use dados reais de estudantes. Uma pessoa pode entrar novamente em outra sessão, portanto o voto único é por sessão, não por identidade.
 
+## Desenvolvimento
+
+Node.js 22 ou superior.
 ```sh
 npm test
-npm run preview
+npm run preview  # demonstração estática, sem salas
+npm install
+npm run dev      # emulador Wrangler com Durable Objects
 ```
 
-Abra http://127.0.0.1:8787. Explore as três interfaces. A navegação do professor se reflete nas outras telas da mesma página, mas não em outros dispositivos. As respostas não são persistidas.
+## Implantação
 
-## Publicar com Cloudflare Workers
-
-1. Use o repositório público [aldemararaujo/unciclass](https://github.com/aldemararaujo/unciclass), branch `main`, com a estrutura desta versão.
-2. Confirme que os arquivos estão na raiz do repositório e execute os testes.
-3. No Dashboard Cloudflare, vá a Workers & Pages, Create application e conecte o repositório. Restrinja o acesso da integração ao repositório UnciClass.
-4. Configure a raiz do projeto, branch main e comando de deploy `npx wrangler deploy`. Não é necessário um comando de build do frontend. A integração oficial Workers Builds inicia os deployments após alterações na branch de produção.
-5. Verifique a URL real atribuída ao Worker e o endpoint `/api/health`. Não presuma um subdomínio antes da confirmação da plataforma.
-6. Para configuração via CLI em ambiente próprio: `npm install`, `npx wrangler login`, `npm run dev` e `npm run deploy`. Não compartilhe tokens, senhas ou credenciais no chat, no código ou no repositório.
-
-A alternativa recomendada é o painel da Cloudflare com integração Git nativa, evitando chaves de implantação em GitHub Actions nesta versão. Nenhum banco de dados, Durable Object ou bucket R2 é criado por essa configuração inicial.
-
-Documentação oficial consultada:
-- https://developers.cloudflare.com/workers/get-started/dashboard/
-- https://developers.cloudflare.com/workers/wrangler/configuration/
-- https://developers.cloudflare.com/workers/static-assets/binding/
+GitHub Actions inicia após alterações em `main` e executa os testes antes de publicar via Wrangler. O ambiente `production` é limitado a `main`; os segredos de implantação não ficam no código. Não exponha credenciais. A configuração adiciona somente a classe Room com SQLite, compatível com Workers Free, sem D1 ou R2 e sem alteração de plano. Consulte os limites oficiais: https://developers.cloudflare.com/durable-objects/platform/pricing/ e https://developers.cloudflare.com/durable-objects/platform/limits/.
 
 ## Documentação
 
 - [Especificação funcional](docs/especificacao.md)
-- [Arquitetura e decisões](docs/arquitetura.md)
-- [Infraestrutura e implantação](docs/infraestrutura.md)
-- [Segurança e privacidade](docs/seguranca.md)
-- [Roteiro de evolução e aceite](docs/roadmap.md)
+- [Arquitetura](docs/arquitetura.md)
+- [Infraestrutura](docs/infraestrutura.md)
+- [Segurança](docs/seguranca.md)
+- [Roteiro](docs/roadmap.md)
 - [Validação](docs/validacao.md)
-- [Histórico de versões](CHANGELOG.md)
+- [Histórico](CHANGELOG.md)
 
-## Estrutura
-
-```text
-unciclass/
-  public/          HTML, CSS, JavaScript e cabeçalhos de segurança
-  src/             Worker e rota de saúde
-  scripts/         servidor local de demonstração
-  tests/           testes Node sem dependências
-  docs/            requisitos, arquitetura, implantação e aceite
-  package.json     scripts e dependência Wrangler
-  wrangler.jsonc   configuração inicial da Cloudflare
-```
-
-## Uso e licença
-
-O código e a documentação do piloto foram preparados para publicação em repositório público. Nenhuma licença de distribuição foi escolhida. Mantenha credenciais, arquivos de aula restritos, respostas e dados pessoais dos estudantes fora do Git. A apresentação pública experimental contém apenas conteúdo educacional genérico e não representa aprovação institucional.
+O repositório é público e não possui licença de distribuição escolhida. Não publique conteúdo restrito, dados pessoais ou credenciais. Identidade visual experimental e não constitui aprovação institucional.
