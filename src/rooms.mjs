@@ -1,3 +1,4 @@
+import {directoryAction} from "./teacher.mjs";
 import {slides} from "../public/model.mjs";
 
 export const ROOM_TTL=3*60*60*1000;
@@ -17,11 +18,11 @@ export function json(data,status=200,extra={}){
   return Response.json(data,{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff",...extra}});
 }
 export const error=(message,status=400)=>json({error:message},status);
-export function publicState(room){
+export function publicState(room,connected=0){
   const counts={a:0,b:0,c:0};
   for(const p of Object.values(room.students))if(p.answer in counts)counts[p.answer]++;
   return {code:room.code,slide:room.slide,revision:room.revision,quiz:room.quiz,
-    participants:Object.keys(room.students).length,
+    title:room.title||"Fundamentos da pesquisa",description:room.description||"",connected,participants:Object.keys(room.students).length,
     answers:Object.values(counts).reduce((a,b)=>a+b,0),
     counts:room.quiz==="closed"?counts:null,expiresAt:room.expiresAt};
 }
@@ -39,6 +40,22 @@ export async function readBody(request){
 const codePattern=/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{8}$/;
 export class Room {
   constructor(ctx){this.ctx=ctx;this.storage=ctx.storage;}
+  connected(exclude=null){
+    const identities=new Set();
+    for(const ws of this.ctx.getWebSockets()){
+      if(ws===exclude||ws.readyState!==1)continue;
+      const hash=ws.deserializeAttachment?.()?.studentHash;
+      if(hash)identities.add(hash);
+    }
+    return identities.size;
+  }
+  snapshot(room,exclude=null){return publicState(room,this.connected(exclude));}
+  async connectionChanged(exclude=null){
+    await this.ctx.blockConcurrencyWhile(async()=>{
+      const room=await this.storage.get("room");if(!room||room.expiresAt<=Date.now())return;
+      room.revision++;await this.storage.put("room",room);this.broadcast(this.snapshot(room,exclude));
+    });
+  }
   broadcast(state){
     for(const ws of this.ctx.getWebSockets()){
       try{ws.send(JSON.stringify(state));}catch{try{ws.close(1011,"Erro de conexão");}catch{}}
@@ -52,8 +69,8 @@ export class Room {
   }
   async alarm(){await this.ctx.blockConcurrencyWhile(async()=>{const room=await this.storage.get("room");if(room&&room.expiresAt<=Date.now())await this.end();});}
   async webSocketMessage(ws){try{ws.close(1008,"Apenas recepção de eventos");}catch{}}
-  async webSocketClose(ws,code,reason){try{ws.close(code,reason);}catch{}}
-  async webSocketError(ws){try{ws.close(1011,"Erro de conexão");}catch{}}
+  async webSocketClose(ws,code,reason){try{ws.close(code,reason);}catch{}await this.connectionChanged(ws);}
+  async webSocketError(ws){try{ws.close(1011,"Erro de conexão");}catch{}await this.connectionChanged(ws);}
   async fetch(request){
     const path=new URL(request.url).pathname;
     const method=request.method;
@@ -61,6 +78,7 @@ export class Room {
     if(method==="POST"){try{body=await readBody(request);}catch{return error("Mensagem JSON inválida ou muito grande.");}}
     // Admission commands are short, serialized, and never wait on external services.
     return this.ctx.blockConcurrencyWhile(async()=>{
+      if(path.startsWith("/internal/teacher/")&&method==="POST")return directoryAction(this.storage,path.slice("/internal/teacher/".length),body);
       if(path==="/internal/rate"&&method==="POST"){
         const now=Date.now(),window=await this.storage.get("window");
         const slot=window&&now-window.start<3600000?window:{start:now,count:0};
@@ -72,40 +90,52 @@ export class Room {
       if(path==="/internal/create"&&method==="POST"){
         if(room)return error("Código ocupado.",409);
         if(!codePattern.test(body.code??""))return error("Código inválido.");
-        const host=token();
-        room={code:body.code,hostHash:await digest(host),slide:0,revision:0,quiz:"idle",students:{},expiresAt:Date.now()+ROOM_TTL};
+        const host=body.managed?null:token();
+        room={code:body.code,managed:!!body.managed,hostHash:host?await digest(host):null,title:body.title||"Fundamentos da pesquisa",description:body.description||"",slide:0,revision:0,quiz:"idle",students:{},expiresAt:Date.now()+ROOM_TTL};
         await this.storage.put("room",room);await this.storage.setAlarm(room.expiresAt);
-        return json({state:publicState(room),host},201);
+        return json({state:this.snapshot(room),...(host?{host}:{})},201);
       }
       if(!room)return error("Sala não encontrada ou encerrada.",404);
-      if(path==="/state"&&method==="GET")return json({state:publicState(room)});
+      if(path==="/state"&&method==="GET")return json({state:this.snapshot(room)});
       if(path==="/events"&&method==="GET"){
         if(request.headers.get("Upgrade")?.toLowerCase()!=="websocket")return error("WebSocket necessário.",426);
         if(this.ctx.getWebSockets().length>=100)return error("Limite de conexões atingido.",429);
+        const offered=(request.headers.get("Sec-WebSocket-Protocol")||"").split(",").map(x=>x.trim());
+        const credential=offered.find(x=>x.startsWith("student."))?.slice(8);
+        let studentHash=null;
+        if(credential){
+          if(!validToken(credential))return error("Sessão de estudante inválida.",403);
+          studentHash=await digest(credential);
+          if(!Object.hasOwn(room.students,studentHash))return error("Sessão de estudante inválida.",403);
+        }
         const pair=new WebSocketPair(),[client,server]=Object.values(pair);
-        this.ctx.acceptWebSocket(server);server.send(JSON.stringify(publicState(room)));
-        return new Response(null,{status:101,webSocket:client});
+        this.ctx.acceptWebSocket(server);
+        server.serializeAttachment({studentHash});
+        if(studentHash){room.revision++;await this.storage.put("room",room);this.broadcast(this.snapshot(room));}
+        else server.send(JSON.stringify(this.snapshot(room)));
+        return new Response(null,{status:101,webSocket:client,headers:offered.includes("unciclass")?{"Sec-WebSocket-Protocol":"unciclass"}:{}});
       }
       if(method!=="POST")return error("Método não permitido.",405);
       const hash=validToken(body.token)?await digest(body.token):null;
       const student=hash&&Object.hasOwn(room.students,hash)?room.students[hash]:null;
       if(path==="/join"){
-        if(student)return json({state:publicState(room),student:body.token,answer:student.answer});
+        if(student)return json({state:this.snapshot(room),student:body.token,answer:student.answer});
         if(Object.keys(room.students).length>=MAX_STUDENTS)return error("Sala lotada.",409);
         const secret=token();room.students[await digest(secret)]={answer:null};
-        room.revision++;await this.storage.put("room",room);this.broadcast(publicState(room));
-        return json({state:publicState(room),student:secret,answer:null},201);
+        room.revision++;await this.storage.put("room",room);this.broadcast(this.snapshot(room));
+        return json({state:this.snapshot(room),student:secret,answer:null},201);
       }
       if(path==="/vote"){
         if(!student)return error("Entre novamente na sala.",403);
         if(!["a","b","c"].includes(body.answer))return error("Alternativa inválida.");
-        if(student.answer!==null && student.answer===body.answer)return json({state:publicState(room),answer:student.answer});
+        if(student.answer!==null && student.answer===body.answer)return json({state:this.snapshot(room),answer:student.answer});
         if(room.quiz!=="open"||student.answer!==null)return error("Votação encerrada ou resposta já registrada.",409);
-        student.answer=body.answer;room.revision++;await this.storage.put("room",room);this.broadcast(publicState(room));
-        return json({state:publicState(room),answer:student.answer});
+        student.answer=body.answer;room.revision++;await this.storage.put("room",room);this.broadcast(this.snapshot(room));
+        return json({state:this.snapshot(room),answer:student.answer});
       }
-      if(path!=="/control")return error("Rota não encontrada.",404);
-      if(!hash||hash!==room.hostHash)return error("Somente o professor que criou a sala pode controlá-la.",403);
+      if(path!=="/internal/control"&&path!=="/control")return error("Rota não encontrada.",404);
+      if(path==="/internal/control"&&!room.managed)return error("Sala de versão anterior. Aguarde sua expiração.",409);
+      if(path!=="/internal/control"&&(room.managed||!hash||hash!==room.hostHash))return error("Somente o professor pode controlar a sala.",403);
       switch(body.action){
         case "slide":
           if(!Number.isInteger(body.slide)||body.slide<0||body.slide>=slides.length)return error("Slide inválido.");
@@ -119,8 +149,8 @@ export class Room {
         case "close": await this.end();return json({ended:true});
         default:return error("Comando inválido.");
       }
-      room.revision++;await this.storage.put("room",room);this.broadcast(publicState(room));
-      return json({state:publicState(room)});
+      room.revision++;await this.storage.put("room",room);this.broadcast(this.snapshot(room));
+      return json({state:this.snapshot(room)});
     });
   }
 }

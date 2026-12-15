@@ -14,7 +14,7 @@ Permitir que um professor conduza apresentações sincronizadas e atividades for
 |---|---|---|---|
 | RF01 | Portal com as três interfaces | 0.1 | Navegação e responsividade local |
 | RF02 | Health e assets | 0.2 | URL HTTPS e endpoint 200 na Cloudflare |
-| RF03 | Sala e ingresso com código de seis dígitos e QR | 0.3 | Um professor e dois alunos ingressam na mesma sala, com autorização isolada |
+| RF03 | Sala e ingresso com código de oito caracteres e QR | 0.3 | Um professor e dois alunos ingressam na mesma sala, com autorização isolada |
 | RF04 | Importação e visualização de PDF | 0.4 | PDF de exemplo e navegação nos três perfis |
 | RF05 | Controle sincronizado por WebSocket | 0.5 | Alteração de slide nos dois dispositivos; reconexão e estado atual |
 | RF06 | Perguntas e enquetes | 0.6 | Uma resposta por participante por questão, agregados coerentes |

@@ -38,3 +38,6 @@ Não inserir senhas ou tokens nesta documentação. Não usar credenciais da con
 
 ## Versão 0.2.0
 A migração SQLite v1 provisiona apenas a classe Room no Worker existente. A implantação depende do token autorizado, que expira na quinta-feira, 14/01/2027. Nunca amplie permissões ou contrate plano pago automaticamente.
+
+## Configuração v0.3.0
+Não há novo serviço nem migração de classe Durable Object: os registros docentes usam uma instância separada da classe Room existente. Configure somente o secret TEACHER_ACCESS_KEY no Worker unciclass, sem versionar seu valor. Não alterar as credenciais de implantação, o plano ou outros Workers.

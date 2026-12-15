@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 0.3.0 | terça-feira, 15/12/2026
+- Acesso docente experimental protegido por chave secreta do Worker e sessão revogável no servidor.
+- Painel de gerenciamento de até cinco salas temporárias, com título, descrição, abertura, retomada e encerramento.
+- Links e QR Code de ingresso gerados localmente, sem envio a terceiros.
+- Contagem de sessões de estudante conectadas por WebSocket, distinta dos ingressos acumulados.
+- Validação de autenticação, isolamento, expiração, limites e compatibilidade do QR Code; ativação da chave e testes em aparelhos físicos ainda necessários.
+
 ## 0.2.4 | terça-feira, 15/12/2026
 - Roteiro de desenvolvimento integrado à página de histórico, com versões entregues, próxima etapa e metas planejadas.
 - Detalhamento da v0.3.0, atividades interativas futuras, critérios de validação e diretrizes de implantação.

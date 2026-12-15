@@ -1,4 +1,4 @@
-# UnciClass v0.2.4
+# UnciClass v0.3.0
 
 Projeto piloto experimental para apresentações interativas na disciplina Pesquisa em Ciências da Saúde, UNCISAL. Responsável pelo piloto: Aldemar Araujo Castro.
 
@@ -8,13 +8,17 @@ O rodapé apresenta Desenvolvimento: Aldemar Araujo, versão publicada e data da
 
 **Histórico público:** [Histórico das versões](https://unciclass.aldemararaujocastro.workers.dev/historico.html). Os arquivos `CHANGELOG.md` e `docs/roadmap.md` são as fontes do histórico e do planejamento. Após alterar uma versão ou uma etapa do roteiro, execute `npm run history` para regenerar o HTML; os testes exigem que a página publicada e os registros estejam em sincronia.
 
-## Sala de teste
-1. No painel Professor, clique em Criar sala de teste.
-2. Compartilhe o código de oito caracteres ou o link com participantes fictícios. Abra o projetor em outra aba/dispositivo.
-3. Os slides acompanham os comandos do criador. No slide 2, abra a votação e depois encerre para mostrar as contagens agregadas.
-4. Encerre a sala para excluir a sessão e respostas da aplicação. A sala expira automaticamente após três horas. A capacidade é de 80 sessões de estudante e 100 conexões simultâneas; o limite global é 40 criações por hora.
+## Ativação do acesso docente (obrigatória)
+No Cloudflare Workers & Pages, selecione exclusivamente o Worker `unciclass` > Settings > Variables and Secrets. Adicione a variável do tipo **Secret** com nome `TEACHER_ACCESS_KEY` e valor aleatório de alta entropia, com 32 a 256 caracteres, gerado em gerenciador de senhas. Não envie o valor por chat, GitHub, arquivo de projeto ou URL. Faça Deploy da configuração. Sem o segredo, o sistema não permite criar ou controlar salas. A autenticação é de um professor piloto, não institucional. A chave pode ser rotacionada para invalidar sessões.
 
-O código é de ingresso; somente a chave aleatória do criador, guardada no armazenamento da sessão do navegador, permite comandos administrativos. Fechar a aba que contém a chave pode impedir o controle. Não existe autenticação institucional, controle nominal de participantes, presença ou avaliação formal. Não use dados reais de estudantes. Uma pessoa pode entrar novamente em outra sessão, portanto o voto único é por sessão, não por identidade.
+## Sala de teste
+1. Abra Professor, entre com a chave e informe um título e uma descrição fictícios. Clique em Abrir sala.
+2. Compartilhe o QR Code, código de oito caracteres ou link com participantes fictícios. Abra o projetor em outra aba ou dispositivo.
+3. A lista de salas permite retomar uma aula em outro navegador autenticado. A sala selecionada mostra conexões de estudante e sessões de ingresso, que não equivalem a pessoas identificadas.
+4. Os slides acompanham os comandos docentes. No slide 2, abra a votação e encerre para mostrar as contagens agregadas.
+5. Encerre a sala para eliminar seu estado e respostas da aplicação. Salas expiram em três horas; limite de cinco salas ativas, 80 sessões de estudante e 100 conexões por sala, 40 criações por hora.
+
+As sessões docentes expiram em oito horas e são revogadas no logout. O código é somente de ingresso. Não há controle nominal, presença ou avaliação formal. Não use dados reais de estudantes. Voto único é por sessão, não por identidade. As contagens ao vivo dependem da detecção de encerramento da conexão WebSocket.
 
 ## Desenvolvimento
 

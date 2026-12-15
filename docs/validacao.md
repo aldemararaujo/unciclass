@@ -25,3 +25,8 @@ O servidor de prévia local não emula todos os cabeçalhos nem o comportamento 
 ## Validação remota posterior
 
 Terça-feira, 15/12/2026. v0.1.0: primeiro deploy via GitHub Actions (execução 49535147051), 7 testes, serviço publicado e interface demonstrativa validada. v0.2.0: execução 49537440529 concluída com sucesso, 13 testes locais e teste funcional HTTPS em três abas independentes: criação de sala pelo professor, ingresso pelo código, projetor em aba separada, conexão WebSocket, avanço do slide sincronizado, abertura da votação, voto fictício, recarga preservando a resposta, encerramento da votação com contagem agregada e feedback, encerramento da sala refletido nas telas conectadas. A sala de teste foi encerrada. Não foram usados dados de alunos. Ainda não testado em aparelhos físicos distintos, turma de 51 estudantes, condições de rede instável ou autenticação institucional.
+
+## v0.3.0, terça-feira, 15/12/2026
+- Testes automatizados cobrem autenticação, revogação, rotação e expiração, rejeição de comandos não autenticados, criação e listagem de salas, metadados, limite de cinco aulas, conexões distintas, votação, isolamento e remoção após encerramento.
+- Matriz QR Code comparada módulo a módulo com implementação independente ReportLab versão 5-L, máscara 0: 0 divergências para o link de ingresso de exemplo.
+- Ativação da chave docente no Worker e teste fim a fim pela URL HTTPS com computador e celular ainda necessários. Não utilizar dados reais.

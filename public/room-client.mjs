@@ -1,5 +1,5 @@
 // Anonymous capability-based room session. No personal identifiers or host credentials in URLs.
-const storageKey="unciclass.room.v2";
+const storageKey="unciclass.room.v3";
 const pattern=/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{8}$/;
 const local={get(){try{return JSON.parse(sessionStorage.getItem(storageKey))||null;}catch{return null;}},set(v){try{if(v)sessionStorage.setItem(storageKey,JSON.stringify(v));else sessionStorage.removeItem(storageKey);}catch{}}};
 export function validCode(code){return pattern.test(String(code));}
@@ -20,32 +20,33 @@ export class RoomClient {
   }
   stop(){this.generation++;clearTimeout(this.timer);this.timer=null;if(this.socket){this.socket.onclose=null;this.socket.onerror=null;this.socket.close();this.socket=null;}}
   attach(session,state,answer=null){
-    this.stop();this.session=session;this.answer=answer;this.state=null;local.set(session);this.receive(state);this.delay=1000;this.connect();
+    this.stop();this.session=session;this.answer=answer;this.state=null;local.set(session);this.receive(state);this.delay=1000;this.onStatus("Conectando...");this.connect();
   }
-  async create(){
-    const data=await this.request("",{});
-    this.attach({code:data.state.code,host:data.host,role:"teacher"},data.state);
+  async create(title,description){
+    const data=await this.request("",{title,description});
+    this.attach({code:data.state.code,role:"teacher"},data.state);
   }
   async join(code,role){
     if(!validCode(code))throw Error("Digite um código válido de 8 caracteres.");
     const existing=this.session?.code===code?this.session:local.get()?.code===code?local.get():null;
     if(role==="student"){
       const data=await this.request("/"+code+"/join",{token:existing?.student||null});
-      this.attach({code,role,host:existing?.host,student:data.student},data.state,data.answer);
+      this.attach({code,role,student:data.student},data.state,data.answer);
     }else{
       const data=await this.request("/"+code+"/state");
-      this.attach({code,role,host:existing?.host,student:existing?.student},data.state,existing?.answer??null);
+      this.attach({code,role},data.state);
     }
   }
-  async restore(){
+  async restore(teacherAuthorized=false){
     const saved=local.get();
-    if(!saved||!validCode(saved.code))return false;
-    try{await this.join(saved.code,saved.student?"student":"projector");this.session.role=saved.role;local.set(this.session);this.onState();return true;}
+    if(!saved||!validCode(saved.code)||!["teacher","student","projector"].includes(saved.role))return false;
+    if(saved.role==="teacher"&&!teacherAuthorized){local.set(null);return false;}
+    try{await this.join(saved.code,saved.role);this.session.role=saved.role;local.set(this.session);this.onState();return true;}
     catch(e){if(e.status===404)local.set(null);this.onStatus(e.message);return false;}
   }
   async control(action,extra={}){
-    if(!this.session?.host)throw Error("Este navegador não tem a chave de controle.");
-    const data=await this.request(this.path("control"),{token:this.session.host,action,...extra});
+    if(this.session?.role!=="teacher")throw Error("Apenas o professor pode controlar a sala.");
+    const data=await this.request(this.path("control"),{action,...extra});
     this.receive(data.ended?{ended:true}:data.state);
   }
   async vote(answer){
@@ -62,7 +63,8 @@ export class RoomClient {
     const url=new URL("/api/rooms/"+this.session.code+"/events",location.origin);
     url.protocol=location.protocol==="https:"?"wss:":"ws:";
     try{
-      const socket=new WebSocket(url);this.socket=socket;
+      const protocols=["unciclass"];if(this.session.role==="student"&&this.session.student)protocols.push("student."+this.session.student);
+      const socket=new WebSocket(url,protocols);this.socket=socket;
       socket.onopen=()=>{if(this.generation!==generation)return;this.delay=1000;this.onStatus("Conectado em tempo real.");};
       socket.onmessage=e=>{if(this.generation!==generation)return;try{this.receive(JSON.parse(e.data));}catch{}};
       socket.onerror=()=>{try{socket.close();}catch{}};

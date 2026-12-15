@@ -27,3 +27,6 @@ Comandos do professor autenticado, eventos versionados, snapshot inicial ao entr
 
 ## Implementação experimental v0.2.0
 Um Durable Object SQLite por código aleatório de oito caracteres mantém a revisão autoritativa, slide, estado do quiz e respostas por chave opaca (hash). As mutações são serializadas; o WebSocket hibernável transmite somente snapshots públicos, sem tokens e sem respostas individualizadas. Um objeto separado limita a criação global. A reconexão consulta o snapshot e tenta restabelecer o socket com espera crescente. A chave de controle fica na sessão do navegador criador. Expiração de três horas, 80 sessões, limite de 100 conexões e exclusão lógica no encerramento/alarm. Não há autenticação institucional, identidade nominal, upload ou integração D1/R2.
+
+## v0.3.0
+O Worker valida a sessão docente antes de listar, criar ou controlar salas. O Durable Object nomeado teacher-dashboard-v1 mantém o índice temporário de salas e o hash das sessões docentes; cada Room permanece isolada e expira em três horas. O contador de estudantes conectados deriva de hashes distintos das sessões associadas a WebSockets hibernáveis. O QR Code é calculado localmente no navegador e contém apenas o endereço de ingresso. As sessões legadas da v0.2.4 não fazem parte do painel e expiram normalmente.
