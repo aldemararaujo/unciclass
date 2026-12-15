@@ -60,7 +60,7 @@
       <h2>Biblioteca de apresentações</h2>
       <p class="small muted">Até três apresentações, 20 páginas por PDF, arquivo de até 10 MB. Somente exemplos fictícios. As imagens das páginas ficam disponíveis por 24 horas; qualquer pessoa com o código da sala pode visualizá-las. O original não é enviado.</p>
       <form id="pdf-form" class="create-form"><label for="pdf-title">Título da apresentação</label><input id="pdf-title" required maxlength="100" placeholder="Ex.: Aula fictícia de pesquisa"><label for="pdf-file">Arquivo PDF</label><input id="pdf-file" type="file" accept="application/pdf,.pdf" required><button class="primary" id="pdf-import" type="submit">Importar PDF</button></form>
-      <p class="small"><a class="history-link" href="/exemplo-ficticio.pdf" download>Baixar PDF fictício de exemplo (3 páginas)</a></p><p id="pdf-status" class="small" role="status"></p><div id="pdf-list"></div>
+      <div class="room-actions"><button class="secondary" type="button" id="pdf-sample">Importar PDF de exemplo</button><a class="history-link small" href="/exemplo-ficticio.pdf" download>Baixar PDF fictício de exemplo (3 páginas)</a></div><p id="pdf-status" class="small" role="status"></p><div id="pdf-list"></div>
     </section>
     <section class="panel" id="teacher-dashboard" hidden><div class="section-head"><div><h2>Salas ativas</h2><p class="small muted">Retome ou encerre uma aula. Máximo de cinco salas, com duração de três horas.</p></div><button id="refresh-rooms" class="secondary">Atualizar</button></div><div id="room-list"></div></section>
     <div class="teacher-layout" id="teacher-layout" hidden><div>

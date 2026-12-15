@@ -42,6 +42,7 @@ function renderDashboard(){
   $("teacher-dashboard").hidden=!auth;
   $("pdf-library").hidden=!auth;
   $("pdf-import").disabled=busy;
+  $("pdf-sample").disabled=busy;
   $("deck-select").disabled=busy;
   $("login-form").hidden=!authReady||auth;
   $("login-form").querySelector("button").disabled=busy;
@@ -169,18 +170,24 @@ async function refreshDecks(){
   try{decks=(await teacherRequest("/api/library")).decks;renderDecks();}
   catch(e){$("pdf-status").textContent=e.message;}
 }
-$("pdf-form").addEventListener("submit",async e=>{
-  e.preventDefault();if(busy||!auth)return;busy=true;render();
+async function importDeck(title,getFile){
+  if(busy||!auth)return;busy=true;render();
   const status=$("pdf-status");
   try{
     const {rasterizePDF}=await import("./pdf-import.mjs");
-    const pages=await rasterizePDF($("pdf-file").files[0],(n,total)=>{status.textContent="Convertendo página "+n+" de "+total+"...";});
+    const pages=await rasterizePDF(await getFile(),(n,total)=>{status.textContent="Convertendo página "+n+" de "+total+"...";});
     status.textContent="Enviando imagens de página...";
-    const data=await teacherRequest("/api/library",{title:$("pdf-title").value,pages});
+    const data=await teacherRequest("/api/library",{title,pages});
     await refreshDecks();$("deck-select").value=data.deck.id;$("pdf-form").reset();status.textContent="Apresentação importada e selecionada para a próxima sala.";
   }catch(e){status.textContent=e.message||"Não foi possível importar o PDF.";}
   finally{busy=false;render();}
-});
+}
+$("pdf-form").addEventListener("submit",e=>{e.preventDefault();importDeck($("pdf-title").value,()=>Promise.resolve($("pdf-file").files[0]));});
+$("pdf-sample").addEventListener("click",()=>importDeck("PDF fictício de exemplo",async()=>{
+  const response=await fetch("/exemplo-ficticio.pdf");
+  if(!response.ok)throw Error("Exemplo indisponível.");
+  return new File([await response.blob()],"exemplo-ficticio.pdf",{type:"application/pdf"});
+}));
 async function checkTeacher(){
   try{const data=await teacherRequest("/api/teacher/session");auth=data.authenticated;authReady=data.configured;authChecked=true;
     $("auth-status").textContent=authReady?"Entre com sua chave de acesso docente.":"Acesso docente ainda não configurado no servidor.";

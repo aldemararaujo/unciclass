@@ -21,7 +21,7 @@ No Cloudflare Workers & Pages, selecione exclusivamente o Worker `unciclass` > S
 As sessões docentes expiram em oito horas e são revogadas no logout. O código é somente de ingresso. Não há controle nominal, presença ou avaliação formal. Não use dados reais de estudantes. Voto único é por sessão, não por identidade. As contagens ao vivo dependem da detecção de encerramento da conexão WebSocket.
 
 ## Biblioteca PDF (experimental)
-- Use o PDF fictício de exemplo (3 páginas), disponível no painel docente, ou importe somente PDF fictício, não protegido por senha, até 10 MB e 20 páginas. O navegador converte para JPEG; o PDF original e seus metadados não são enviados. As imagens podem conter informação sensível visível, por isso não use material restrito.
+- Use o botão Importar PDF de exemplo (3 páginas), disponível no painel docente, ou importe somente PDF fictício, não protegido por senha, até 10 MB e 20 páginas. O navegador converte para JPEG; o PDF original e seus metadados não são enviados. As imagens podem conter informação sensível visível, por isso não use material restrito.
 - Até três apresentações, 4 MB de imagens por apresentação e 220 kB por página, com expiração em 24 horas. Qualquer pessoa com o código de uma sala ativa pode visualizar as páginas. Não é um repositório acadêmico permanente nem oferece controle institucional.
 - PDF.js empacotado localmente, sem CDN; processamento no navegador. As páginas rasterizadas não preservam texto selecionável, links, animações ou recursos interativos.
 - O quiz demonstrativo permanece apenas nas salas de exemplo.
