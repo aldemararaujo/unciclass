@@ -26,3 +26,16 @@ test("rodapés contêm URL encurtada visível e clicável",()=>{
     assert.match(read(path),/href="https:\/\/bit\.ly\/unciclass"[^>]*>https:\/\/bit\.ly\/unciclass<\/a>/);
   }
 });
+
+test("planejamento público corresponde ao roteiro e identifica a próxima etapa",()=>{
+  const roadmap=read("docs/roadmap.md");
+  const html=read("public/historico.html");
+  assert.equal(html,generateHistory(read("CHANGELOG.md"),roadmap));
+  assert.match(html,/id="planejamento"/);
+  assert.match(html,/id="publicacoes"/);
+  assert.match(html,/v0\.3\.0<\/strong><span>Gerenciamento de salas e acesso do professor<\/span><span class="roadmap-status next">Próxima etapa/);
+  assert.match(html,/QR Code para ingresso dos estudantes/);
+  assert.match(html,/Importação de apresentações em PDF/);
+  assert.match(html,/v1\.0\.0/);
+  assert.ok(html.includes("sem contratação de serviços pagos sem autorização"));
+});
