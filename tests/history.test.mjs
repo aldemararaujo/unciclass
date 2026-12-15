@@ -20,3 +20,9 @@ test("gerador escapa texto do changelog para impedir inserção de HTML",()=>{
   assert.ok(output.includes("&lt;script&gt;alert(1)&lt;/script&gt;"));
   assert.ok(!output.includes("<script>"));
 });
+
+test("rodapés contêm URL encurtada visível e clicável",()=>{
+  for(const path of ["public/index.html","public/historico.html"]){
+    assert.match(read(path),/href="https:\/\/bit\.ly\/unciclass"[^>]*>https:\/\/bit\.ly\/unciclass<\/a>/);
+  }
+});
