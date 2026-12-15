@@ -3,11 +3,11 @@
 | Etapa | Versão | Entregável | Situação |
 |---|---|---|---|
 | 01 | 0.1 | Especificação funcional e arquitetura | Consolidada para revisão |
-| 02 | 0.2 | Infraestrutura e demonstração publicada | Base local pronta; implantação pendente |
-| 03 | 0.3 | Salas reais, ingresso e acesso | A iniciar |
+| 02 | 0.2 | Infraestrutura e demonstração publicada | Concluída, demonstrativo v0.1.0 publicado |
+| 03 | 0.3 | Salas reais, ingresso e acesso | Protótipo v0.2.0; aceite multi-dispositivo pendente |
 | 04 | 0.4 | Importação PDF e visualização | A iniciar |
-| 05 | 0.5 | WebSocket e sincronização | A iniciar |
-| 06 | 0.6 | Atividades interativas | A iniciar |
+| 05 | 0.5 | WebSocket e sincronização | Protótipo v0.2.0; validação real pendente |
+| 06 | 0.6 | Atividades interativas | Quiz demonstrativo na v0.2.0; expansão pendente |
 | 07 | 0.7 | Frequência | A iniciar |
 | 08 | 0.8 | Relatórios e CSV | A iniciar |
 | 09 | 0.9 | Segurança e validação técnica | Contínua |
