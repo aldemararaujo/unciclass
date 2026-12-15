@@ -1,5 +1,8 @@
 # Histórico de versões
 
+## 0.2.3 | terça-feira, 15/12/2026
+- Endereço encurtado https://bit.ly/unciclass nos rodapés da página inicial e do histórico das versões, facilitando o acesso e compartilhamento.
+
 ## 0.2.2 | terça-feira, 15/12/2026
 - Página pública de histórico das versões, acessível no rodapé do UnciClass.
 - Histórico cronológico com datas e melhorias de cada publicação.
