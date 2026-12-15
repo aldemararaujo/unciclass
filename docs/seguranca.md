@@ -15,3 +15,6 @@ Para uso real:
 10. Avaliar acessibilidade e alternativas de participação para estudantes sem dispositivo ou internet.
 
 Não constitui parecer jurídico de adequação. Os requisitos acima precisam ser validados antes do uso real.
+
+## Salvaguardas v0.2.0
+Piloto apenas fictício: códigos aleatórios temporários; 256 bits de aleatoriedade nas chaves de controle e ingresso; apenas hashes no estado do servidor; nenhuma chave na URL; validação de origem, de método e de mensagens; contagem agregada após fechamento do quiz; máximo de 80 sessões; limite global de criação e de conexões por sala; exclusão lógica após encerramento ou expiração em três horas. A criação de salas é pública nesta demonstração; não há autenticação docente institucional nem proteção completa contra abuso ou múltiplas sessões por pessoa. Tokens de sessão são pseudônimos técnicos, não prova de anonimato absoluto. Excluir o estado não implica exclusão imediata de logs ou backups do provedor. Antes de uma aula real, revisar governança, autenticação, limites, retenção e testes de carga/segurança. Não usar para frequência ou nota.
