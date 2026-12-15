@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.2.4 | terça-feira, 15/12/2026
+- Roteiro de desenvolvimento integrado à página de histórico, com versões entregues, próxima etapa e metas planejadas.
+- Detalhamento da v0.3.0, atividades interativas futuras, critérios de validação e diretrizes de implantação.
+
 ## 0.2.3 | terça-feira, 15/12/2026
 - Endereço encurtado https://bit.ly/unciclass nos rodapés da página inicial e do histórico das versões, facilitando o acesso e compartilhamento.
 
