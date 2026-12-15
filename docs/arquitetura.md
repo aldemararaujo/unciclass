@@ -1,6 +1,6 @@
 # Arquitetura e decisões
 
-## Base implementada
+## Base inicial (v0.1.0)
 Navegador -> Cloudflare Worker -> recursos estáticos (HTML/CSS/JavaScript)
                       -> GET /api/health
 
@@ -12,7 +12,7 @@ O Worker não trata dados pessoais. O frontend é desenvolvido sem framework e s
 - R2 privado: PDF e materiais, entregues somente após autorização, com limites e validação.
 - D1: metadados, registros e relatórios entre salas após aprovação de política de dados. Evitar duplicar estado autoritativo sem reconciliação.
 - Frontend: as três interfaces compartilham componentes acessíveis.
-- Cloudflare Workers Builds: integração restrita ao repositório e implantação automática da branch aprovada.
+- GitHub Actions: integração restrita ao repositório e implantação automática da branch main.
 
 ## Modelo de dados proposto (não implementado)
 - room: id interno aleatório, código de seis dígitos temporário, deck_id, status, slide_index, revision, created_at, expires_at.
@@ -24,3 +24,6 @@ O Worker não trata dados pessoais. O frontend é desenvolvido sem framework e s
 
 ## Protocolo a definir na etapa 03
 Comandos do professor autenticado, eventos versionados, snapshot inicial ao entrar e reconectar, rejeição de mensagens sem permissão, sequência monotônica por sala e confirmação por idempotency_key. Distinguir transporte público, acesso de participante e credenciais de administração.
+
+## Implementação experimental v0.2.0
+Um Durable Object SQLite por código aleatório de oito caracteres mantém a revisão autoritativa, slide, estado do quiz e respostas por chave opaca (hash). As mutações são serializadas; o WebSocket hibernável transmite somente snapshots públicos, sem tokens e sem respostas individualizadas. Um objeto separado limita a criação global. A reconexão consulta o snapshot e tenta restabelecer o socket com espera crescente. A chave de controle fica na sessão do navegador criador. Expiração de três horas, 80 sessões, limite de 100 conexões e exclusão lógica no encerramento/alarm. Não há autenticação institucional, identidade nominal, upload ou integração D1/R2.
