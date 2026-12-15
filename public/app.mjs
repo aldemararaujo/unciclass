@@ -1,12 +1,13 @@
 import {slides,views,assess} from "./model.mjs";
 import {drawQR} from "./qr.mjs";
-import {RoomClient} from "./room-client.mjs?release=0.5.0-1";
+import {RoomClient} from "./room-client.mjs?release=0.6.0-1";
+import {ActivityUI} from "./activities-ui.mjs?release=0.6.0-1";
 const $=id=>document.getElementById(id);
 // A deployment may briefly mix cached HTML with newer JavaScript.
-if(!$("pdf-library")||!$("pdf-sample")||!$("deck-select")||!$("sync-meta")){
+if(!$("pdf-library")||!$("pdf-sample")||!$("deck-select")||!$("sync-meta")||!$("teacher-activities")||!$("student-activity")||!$("projector-activity")){
   const next=new URL(location.href);
-  if(next.searchParams.get("release")!=="0.5.0-1"){
-    next.searchParams.set("release","0.5.0-1");location.replace(next.href);
+  if(next.searchParams.get("release")!=="0.6.0-1"){
+    next.searchParams.set("release","0.6.0-1");location.replace(next.href);
   }else{
     const message=document.createElement("p");message.setAttribute("role","alert");message.textContent="Atualização em andamento. Recarregue a página para acessar a versão mais recente.";document.getElementById("main")?.prepend(message);
   }
@@ -22,6 +23,7 @@ const room=new RoomClient(()=>{
   $("retry-sync").hidden=!room.session||!["connecting","reconnecting","polling"].includes(info.mode);
   if(info.mode!==lastMode){lastMode=info.mode;render();}
 });
+const activityUI=new ActivityUI(room,run,()=>busy,()=>current);
 window.addEventListener("offline",()=>room.networkChanged());
 window.addEventListener("online",()=>room.networkChanged());
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)room.wake();});
@@ -106,9 +108,9 @@ function renderRoom(){
     if(qrLink!==link){try{drawQR($("room-qr"),link);$("room-qr").hidden=false;qrLink=link;}catch{$("room-qr").hidden=true;}}
     $("projector-link").href=location.origin+"/?room="+room.session.code+"#projector";
   }
-  $("teacher-quiz").hidden=!host||!!state?.deck;
-  $("quiz").hidden=pending||!!(active&&state.deck);
-  $("student-slide").parentElement.classList.toggle("pdf-layout",!!(active&&state.deck));
+  $("teacher-quiz").hidden=!host||!!state?.deck||!!state?.activity;
+  $("quiz").hidden=pending||!!(active&&(state.deck||state.activity));
+  $("student-slide").parentElement.classList.toggle("pdf-layout",!!(active&&(state.deck||state.activity)));
   $("student-mode").textContent=active?"Sala "+room.session.code:pending?"Recuperando sala":"Modo local";
   $("student-title").textContent=active?state.title:"Fundamentos da pesquisa";
   $("projector-title").textContent=active?state.title:"Apresentação selecionada";
@@ -118,8 +120,9 @@ function renderRoom(){
   $("join-room").querySelector("button").disabled=busy;
   $("close-room").disabled=busy||!room.canAct();
   $("quiz-summary").textContent=state?({idle:"Atividade aguardando abertura no slide 2.",open:"Votação aberta.",closed:"Votação encerrada."}[state.quiz]+" "+state.answers+" de "+state.participants+" respostas."):"";
-  $("projector-results").hidden=!(state&&state.quiz==="closed");
+  $("projector-results").hidden=!(state&&state.quiz==="closed"&&!state.activity);
   results($("teacher-results"),false);results($("projector-results"),true);
+  activityUI.render({host,student:active&&view==="student",projector:active&&view==="projector"});
   const canVote=!active||room.canAct()&&state.quiz==="open"&&room.answer===null;
   const fieldset=$("quiz").querySelector("fieldset");fieldset.disabled=busy||!canVote;
   $("quiz").querySelector("button").disabled=busy||!canVote;
@@ -243,7 +246,7 @@ $("quiz").addEventListener("submit",e=>{
   if(room.state&&room.session?.role==="student")run(()=>room.vote(answer));else if(!room.state){localFeedback=assess(answer).feedback;renderRoom();}
 });
 $("quiz").addEventListener("change",()=>{if(!room.state){localFeedback="";renderRoom();}});
-$("fullscreen").addEventListener("click",async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if($("projector-slide").requestFullscreen)await $("projector-slide").requestFullscreen();else $("fullscreen-feedback").textContent="Seu navegador não oferece tela cheia aqui.";}catch{$("fullscreen-feedback").textContent="Não foi possível abrir tela cheia neste navegador.";}});
+$("fullscreen").addEventListener("click",async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if($("projector").requestFullscreen)await $("projector").requestFullscreen();else $("fullscreen-feedback").textContent="Seu navegador não oferece tela cheia aqui.";}catch{$("fullscreen-feedback").textContent="Não foi possível abrir tela cheia neste navegador.";}});
 async function checkHealth(){
   try{const response=await fetch("/api/health",{cache:"no-store"});const data=await response.json();if(!response.ok||data.status!=="ok"||data.service!=="UnciClass")throw Error();$("status-text").textContent=data.mode==="rooms"?"Serviço disponível":"Prévia local";if(typeof data.version==="string")$("release-version").textContent=data.version;if(data.mode==="rooms"&&data.updatedAt){const date=new Date(data.updatedAt);if(Number.isFinite(date.getTime())){$("release-date").textContent=new Intl.DateTimeFormat("pt-BR",{timeZone:"America/Sao_Paulo",weekday:"long",day:"2-digit",month:"2-digit",year:"numeric"}).format(date);$("release-date").dateTime=date.toISOString();}}$("status-dot").classList.add("online");}
   catch{$("status-text").textContent="Serviço não verificado";}

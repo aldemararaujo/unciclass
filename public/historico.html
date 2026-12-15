@@ -23,11 +23,12 @@
 <li class="roadmap-row"><strong>v0.3.0</strong><span>Gerenciamento de salas e acesso do professor</span><span class="roadmap-status done">Concluída</span></li>
 <li class="roadmap-row"><strong>v0.4.0</strong><span>Importação de apresentações em PDF</span><span class="roadmap-status done">Publicada</span></li>
 <li class="roadmap-row"><strong>v0.5.0</strong><span>Aprimoramento da sincronização</span><span class="roadmap-status done">Publicada</span></li>
-<li class="roadmap-row"><strong>v0.6.0</strong><span>Atividades interativas</span><span class="roadmap-status next">Próxima etapa</span></li>
-<li class="roadmap-row"><strong>v0.7.0</strong><span>Controle de frequência</span><span class="roadmap-status planned">Planejada</span></li>
+<li class="roadmap-row"><strong>v0.6.0</strong><span>Atividades interativas</span><span class="roadmap-status done">Publicada</span></li>
+<li class="roadmap-row"><strong>v0.7.0</strong><span>Controle de frequência</span><span class="roadmap-status next">Próxima etapa</span></li>
 <li class="roadmap-row"><strong>v0.8.0</strong><span>Relatórios e exportação de resultados</span><span class="roadmap-status planned">Planejada</span></li>
 <li class="roadmap-row"><strong>v0.9.0</strong><span>Segurança, acessibilidade e testes de carga</span><span class="roadmap-status planned">Planejada</span></li>
-<li class="roadmap-row"><strong>v1.0.0</strong><span>Implantação do piloto na disciplina</span><span class="roadmap-status planned">Planejada</span></li></ol><div class="roadmap-details"><article class="roadmap-detail roadmap-priority"><h3>Próxima versão: 0.6.0</h3><ul><li>Atividades interativas: perguntas de múltipla escolha, verdadeiro ou falso e enquetes vinculadas à aula.</li><li>Feedback e resultados coletivos sem dados pessoais.</li></ul></article>
+<li class="roadmap-row"><strong>v1.0.0</strong><span>Implantação do piloto na disciplina</span><span class="roadmap-status planned">Planejada</span></li></ol><div class="roadmap-details"><article class="roadmap-detail roadmap-priority"><h3>Próxima versão: 0.7.0</h3><ul><li>Controle de frequência experimental, com definição de critérios de presença e governança antes de qualquer identificação real.</li></ul></article>
+<article class="roadmap-detail"><h3>Entrega 0.6.0</h3><ul><li>Atividades interativas: perguntas de múltipla escolha, verdadeiro ou falso e enquetes vinculadas à aula.</li><li>Nuvens de palavras e perguntas abertas com revisão docente antes da projeção.</li><li>Feedback individual configurável e resultados coletivos; até 10 atividades por sala, uma resposta por sessão anônima.</li></ul></article>
 <article class="roadmap-detail"><h3>Entrega 0.5.0</h3><ul><li>Conexão confirmada somente após receber estado válido; ping/pong automático e indicação do último contato e tempo de ida e volta.</li><li>Reconexão com espera progressiva aleatorizada e consulta de recuperação, respeitando a indisponibilidade de internet.</li><li>Recuperação do slide atual e resposta registrada da sessão anônima, sem criar novos ingressos ao reconectar.</li><li>Testes automatizados de falhas, reconexão e recuperação; validar fisicamente a v0.4.0 e v0.5.0 em conexão instável.</li></ul></article>
 <article class="roadmap-detail"><h3>Entrega 0.4.0</h3><ul><li>Importação de PDF de exemplo, com validação de formato e limite de tamanho.</li><li>Biblioteca docente e seleção da apresentação para a sala.</li><li>Visualização sincronizada de páginas pelo professor, projetor e estudantes.</li><li>Testes de armazenamento, privacidade e consumo do plano gratuito.</li></ul></article>
 <article class="roadmap-detail"><h3>Entrega 0.3.0</h3><ul><li>Autenticação docente experimental, por chave configurada como secret no Worker.</li><li>Painel de aulas, título e descrição, abertura, retomada e encerramento.</li><li>QR Code para ingresso dos estudantes, sem serviço externo.</li><li>Contador de sessões de estudante conectadas e indicador de conexão em tempo real.</li><li>Chave docente ativada; fluxos em três abas validados e teste no celular concluído conforme relato do responsável.</li></ul></article>
@@ -38,8 +39,17 @@
   <section id="publicacoes" aria-labelledby="publications-title" class="publications-section">
   <h2 id="publications-title">Versões publicadas</h2>
   <ol class="history-timeline" aria-label="Versões em ordem decrescente">
-      <li class="release-card latest"><article aria-labelledby="version-0.5.0">
-        <div class="release-head"><div class="release-version"><h2 id="version-0.5.0">Versão 0.5.0</h2><span class="tag">Mais recente</span></div><time datetime="2026-12-15">terça-feira, 15/12/2026</time></div>
+      <li class="release-card latest"><article aria-labelledby="version-0.6.0">
+        <div class="release-head"><div class="release-version"><h2 id="version-0.6.0">Versão 0.6.0</h2><span class="tag">Mais recente</span></div><time datetime="2026-12-15">terça-feira, 15/12/2026</time></div>
+        <ul>
+          <li>Cinco modalidades de atividades vinculadas às páginas: múltipla escolha, verdadeiro ou falso, enquete, nuvem de palavras e pergunta aberta.</li>
+          <li>Até dez atividades por sala, uma resposta por sessão anônima, feedback individual configurável e resultados coletivos ao encerrar.</li>
+          <li>Revisão docente obrigatória para publicação de até vinte respostas de texto; somente respostas selecionadas aparecem no projetor e para estudantes.</li>
+          <li>Recuperação da resposta em reconexão; compatibilidade com PDF e quiz demonstrativo. 39 testes automatizados aprovados; teste em dispositivos físicos antes do piloto.</li>
+        </ul>
+      </article></li>
+      <li class="release-card"><article aria-labelledby="version-0.5.0">
+        <div class="release-head"><div class="release-version"><h2 id="version-0.5.0">Versão 0.5.0</h2></div><time datetime="2026-12-15">terça-feira, 15/12/2026</time></div>
         <ul>
           <li>Confirmação de conexão mediante snapshot válido e verificação ativa por ping/pong automático, compatível com hibernação.</li>
           <li>Indicação de ausência de internet, reconexão, consulta alternativa, último contato e tempo de ida e volta.</li>
@@ -126,7 +136,7 @@
 </main>
 <footer class="app-footer">
   <div>UnciClass · Projeto piloto educacional</div>
-  <div class="footer-meta"><span>Desenvolvimento: <strong>Aldemar Araujo</strong></span><span>Data da última atualização: <time datetime="2026-12-15">terça-feira, 15/12/2026</time></span><span>Versão: <strong>0.5.0</strong></span><span>URL: <a class="history-link" href="https://bit.ly/unciclass" target="_blank" rel="noopener noreferrer">https://bit.ly/unciclass</a></span></div>
+  <div class="footer-meta"><span>Desenvolvimento: <strong>Aldemar Araujo</strong></span><span>Data da última atualização: <time datetime="2026-12-15">terça-feira, 15/12/2026</time></span><span>Versão: <strong>0.6.0</strong></span><span>URL: <a class="history-link" href="https://bit.ly/unciclass" target="_blank" rel="noopener noreferrer">https://bit.ly/unciclass</a></span></div>
 </footer>
 </body>
 </html>

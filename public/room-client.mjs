@@ -10,7 +10,7 @@ export function retryDelay(base,random){return Math.min(SYNC.maxBackoff,Math.rou
 export class RoomClient {
   constructor(onState,onStatus,io={}){
     this.onState=onState;this.onStatus=onStatus;this.io={...defaults(),...io};
-    this.session=null;this.state=null;this.answer=null;this.socket=null;this.timer=null;this.handshake=null;this.pingTimer=null;this.pongTimer=null;this.pingAt=null;this.generation=0;this.delay=1000;this.mode="idle";this.lastConfirmed=null;this.rtt=null;this.refreshing=false;
+    this.session=null;this.state=null;this.answer=null;this.activityResponse=null;this.activityMemory=new Map();this.socket=null;this.timer=null;this.handshake=null;this.pingTimer=null;this.pongTimer=null;this.pingAt=null;this.generation=0;this.delay=1000;this.mode="idle";this.lastConfirmed=null;this.rtt=null;this.refreshing=false;
   }
   canAct(){return this.io.online()&&["live","polling"].includes(this.mode);}
   status(mode,message=MESSAGES[mode]){
@@ -33,6 +33,11 @@ export class RoomClient {
     if(state.code!==this.session.code||!Number.isInteger(state.revision)||state.revision<0||!Number.isInteger(state.slide)||state.slide<0)return false;
     if(this.state&&state.revision<this.state.revision)return false;
     this.lastConfirmed=this.io.now();
+    const priorActivity=this.state?.activity?.id,nextActivity=state.activity?.id;
+    if(priorActivity!==nextActivity){
+      this.activityResponse=this.activityMemory.get(nextActivity)||null;
+      if(nextActivity&&state.activity.status==="closed"&&this.session.role==="student"&&!this.activityResponse)this.recoverShownActivity(nextActivity);
+    }
     if(!this.state||state.revision!==this.state.revision||state.connected!==this.state.connected){this.state=state;this.onState();}
     return true;
   }
@@ -45,8 +50,13 @@ export class RoomClient {
   stop(){
     this.generation++;this.io.clear(this.timer);this.timer=null;this.refreshing=false;this.clearSocket();
   }
-  attach(session,state,answer=null){
-    this.stop();this.session=session;this.answer=answer;this.state=null;this.lastConfirmed=null;this.io.store.set(session);
+  rememberActivity(response){if(response?.activityId)this.activityMemory.set(response.activityId,response);this.activityResponse=this.activityMemory.get(this.state?.activity?.id)||response||null;}
+  async recoverShownActivity(id){
+    if(!this.session?.student)return;const generation=this.generation;
+    try{const data=await this.request(this.path("resume"),{token:this.session.student});if(generation!==this.generation||this.state?.activity?.id!==id)return;if(data.activityResponse?.activityId===id){this.rememberActivity(data.activityResponse);this.onState();}}catch{}
+  }
+  attach(session,state,answer=null,activityResponse=null){
+    this.stop();this.session=session;this.answer=answer;this.activityResponse=null;this.activityMemory=new Map();if(activityResponse?.activityId)this.activityMemory.set(activityResponse.activityId,activityResponse);this.state=null;this.lastConfirmed=null;this.io.store.set(session);
     this.delay=1000;if(state)this.receive(state);
     this.status(this.io.online()?"connecting":"offline");if(this.io.online()){if(state)this.connect();else this.schedule(0);}
   }
@@ -61,7 +71,7 @@ export class RoomClient {
     try{
       if(role==="student"){
         const data=await this.request("/"+code+(existing?.student?"/resume":"/join"),existing?.student?{token:existing.student}:{});
-        if(generation===this.generation)this.attach({code,role,student:data.student},data.state,data.answer);
+        if(generation===this.generation)this.attach({code,role,student:data.student},data.state,data.answer,data.activityResponse);
       }else{
         const data=await this.request("/"+code+"/state");
         if(generation===this.generation)this.attach({code,role},data.state);
@@ -84,7 +94,7 @@ export class RoomClient {
     if(this.session?.role!=="teacher")throw Error("Apenas o professor pode controlar a sala.");
     if(!this.canAct())throw Error("Aguarde a sincronização antes de controlar a sala.");
     const generation=this.generation;
-    try{const data=await this.request(this.path("control"),{action,...extra});if(generation===this.generation)this.receive(data.ended?{ended:true}:data.state);}
+    try{const data=await this.request(this.path("control"),{action,...extra});if(generation===this.generation){this.receive(data.ended?{ended:true}:data.state);return data;}}
     catch(e){if(generation===this.generation)this.commandFailed(e);throw e;}
   }
   async vote(answer){
@@ -93,12 +103,22 @@ export class RoomClient {
     try{const data=await this.request(this.path("vote"),{token:this.session.student,answer});if(generation!==this.generation)return;this.answer=data.answer;this.receive(data.state);this.onState();}
     catch(e){if(generation===this.generation)this.commandFailed(e);throw e;}
   }
+  async activityVote(activityId,answer){
+    if(!this.session?.student||!this.canAct())throw Error("Aguarde a confirmação da conexão antes de responder.");
+    const generation=this.generation;
+    try{
+      const data=await this.request(this.path("activity-vote"),{token:this.session.student,activityId,answer});
+      if(generation!==this.generation)return;
+      if(data.activityResponse?.activityId)this.activityMemory.set(data.activityResponse.activityId,data.activityResponse);
+      this.receive(data.state);this.activityResponse=this.activityMemory.get(this.state?.activity?.id)||null;this.onState();
+    }catch(e){if(generation===this.generation)this.commandFailed(e);throw e;}
+  }
   commandFailed(error){
     if(error.status===404){this.leave("Sala encerrada ou expirada.");return;}
     if(!error.status||error.status===409||error.status>=500){this.clearSocket();this.status("reconnecting");this.schedule(0);}
   }
   leave(message="Você saiu da sala."){
-    this.stop();this.session=null;this.state=null;this.answer=null;this.lastConfirmed=null;this.io.store.set(null);this.onState();this.status("idle",message);
+    this.stop();this.session=null;this.state=null;this.answer=null;this.activityResponse=null;this.activityMemory=new Map();this.lastConfirmed=null;this.io.store.set(null);this.onState();this.status("idle",message);
   }
   current(generation,socket){return this.generation===generation&&this.socket===socket&&!!this.session;}
   connect(){
@@ -146,8 +166,11 @@ export class RoomClient {
       const isStudent=this.session.role==="student"&&this.session.student;
       const result=await this.request(this.path(isStudent?"resume":"state"),isStudent?{token:this.session.student}:undefined);
       if(generation!==this.generation||!this.session)return;
-      if(isStudent&&result.answer!==this.answer){this.answer=result.answer;this.onState();}
-      if(this.receive(result.state)){this.status("polling");this.connect();}
+      if(isStudent){
+        this.answer=result.answer;
+        if(result.activityResponse?.activityId)this.activityMemory.set(result.activityResponse.activityId,result.activityResponse);
+      }
+      if(this.receive(result.state)){if(isStudent){this.activityResponse=this.activityMemory.get(this.state?.activity?.id)||null;this.onState();}this.status("polling");this.connect();}
       else if(generation===this.generation)this.schedule();
     }catch(e){
       if(generation!==this.generation)return;

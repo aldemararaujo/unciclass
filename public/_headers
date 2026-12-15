@@ -16,3 +16,6 @@
 
 /room-client.mjs
   Cache-Control: no-cache
+
+/activities-ui.mjs
+  Cache-Control: no-cache

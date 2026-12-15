@@ -36,3 +36,7 @@ PDF.js local rasteriza até 20 páginas; biblioteca temporária em Durable Objec
 
 ## v0.5.0
 WebSocket hibernável com resposta automática ping/pong e estado confirmado no primeiro snapshot. Cliente com timeout de handshake e HTTP, heartbeat, eventos de rede, backoff com jitter e recuperação por snapshot. O endpoint POST /resume exige o token anônimo já existente e devolve apenas a própria resposta. Comandos não são repetidos automaticamente; eventos e respostas de sala anterior são descartados por geração e revisão. A latência é local e não armazenada no servidor.
+
+## v0.6.0
+- Atividades e respostas no estado temporário do Durable Object. Controle e revisão autenticados; snapshots públicos não contêm gabarito aberto, tokens ou respostas livres não aprovadas.
+- Respostas anônimas de uma sessão são recuperáveis apenas pelo token dessa sessão; publicação coletiva de texto exige seleção docente. Limites de 10 atividades e 20 respostas publicadas por atividade.

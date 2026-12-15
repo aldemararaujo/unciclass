@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#153b43">
 <title>UnciClass | Salas interativas</title>
-<link rel="stylesheet" href="/styles.css?release=0.5.0-1">
-<script type="module" src="/app.mjs?release=0.5.0-1"></script>
+<link rel="stylesheet" href="/styles.css?release=0.6.0-1">
+<script type="module" src="/app.mjs?release=0.6.0-1"></script>
 </head>
 <body>
 <header class="topbar">
@@ -22,7 +22,7 @@
     <button class="nav-item" data-view="student"><span class="nav-icon">▤</span> Estudante</button>
     <button class="nav-item" data-view="projector"><span class="nav-icon">▣</span> Projetor</button>
   </nav>
-  <div class="sidebar-foot"><span class="tag">V0.5.0</span><p>Ambiente experimental<br>Sem dados reais</p></div>
+  <div class="sidebar-foot"><span class="tag">V0.6.0</span><p>Ambiente experimental<br>Sem dados reais</p></div>
 </aside>
 <main id="main" tabindex="-1">
   <section class="panel room-panel" id="room-panel" hidden aria-label="Sala virtual">
@@ -68,6 +68,17 @@
       <div class="slide" id="teacher-slide"></div>
       <div class="controls"><button class="secondary" id="prev">← Anterior</button><span id="counter" aria-live="polite"></span><button class="primary" id="next">Próximo →</button></div>
     </div><aside class="panel"><h2>Slides</h2><div id="thumbnails"></div><div id="teacher-quiz" hidden><h2>Atividade da sala</h2><p id="quiz-summary" class="small muted"></p><div class="room-actions"><button class="primary" id="open-quiz">Abrir votação</button><button class="secondary" id="reveal-quiz">Encerrar e mostrar resultado</button></div><div id="teacher-results" class="small"></div></div><div class="note small">Somente o professor autenticado pode controlar a sala.</div></aside></div>
+    <section id="teacher-activities" class="panel activity-panel" hidden>
+      <h2>Atividades interativas da aula</h2><p class="small muted">Até 10 atividades por sala. Uma resposta anônima por atividade e sessão. Use somente dados fictícios.</p>
+      <form id="activity-create" class="create-form">
+        <label for="activity-kind">Tipo de atividade</label><select id="activity-kind"><option value="multiple">Múltipla escolha</option><option value="boolean">Verdadeiro ou falso</option><option value="poll">Enquete</option><option value="cloud">Nuvem de palavras</option><option value="open">Pergunta aberta</option></select>
+        <label for="activity-prompt">Enunciado</label><textarea id="activity-prompt" rows="2" maxlength="240" required placeholder="Escreva sua pergunta fictícia"></textarea>
+        <div id="activity-options-field"><label for="activity-options">Alternativas (uma por linha, de 2 a 5)</label><textarea id="activity-options" rows="4" maxlength="505" placeholder="Alternativa A&#10;Alternativa B"></textarea></div>
+        <div id="activity-graded-fields"><label for="activity-correct">Número da alternativa correta</label><input id="activity-correct" type="number" min="1" max="5" value="1"><p class="small muted" id="activity-correct-hint">Numere as alternativas a partir de 1.</p><label for="activity-feedback">Quando mostrar feedback</label><select id="activity-feedback"><option value="after">Após encerrar a atividade</option><option value="immediate">Imediatamente após responder</option></select><label for="activity-explanation">Explicação opcional</label><textarea id="activity-explanation" maxlength="240" rows="2"></textarea></div>
+        <p id="activity-page-note" class="small muted"></p><button id="activity-add" class="primary" type="submit">Criar atividade</button>
+      </form>
+      <p id="activity-status" role="status" class="small"></p><div id="activity-list"></div><div id="teacher-activity-current"></div>
+    </section>
   </section>
   <section id="student" class="view" hidden>
     <div class="section-head"><div><p class="eyebrow">INTERFACE DO ESTUDANTE</p><h1>Acompanhe a aula</h1><p id="student-title">Fundamentos da pesquisa</p></div><span class="tag" id="student-mode">Modo local</span></div>
@@ -76,13 +87,14 @@
     <label><input type="radio" name="answer" value="b"> Estudo transversal</label>
     <label><input type="radio" name="answer" value="c"> Relato de caso</label>
     </fieldset><button class="primary" type="submit">Conferir resposta</button><div id="feedback" role="status"></div><p class="small muted" id="quiz-note">A resposta permanece apenas nesta página.</p></form></div>
+    <section id="student-activity" class="panel activity-panel" hidden><h2 id="student-activity-title">Atividade</h2><p id="student-activity-prompt"></p><form id="student-activity-form"><fieldset id="student-activity-fields"><legend class="sr-only">Sua resposta</legend></fieldset><button id="student-activity-submit" class="primary" type="submit">Enviar resposta</button></form><p id="student-activity-feedback" role="status"></p><p class="small muted">Não informe nomes, matrículas ou dados pessoais. Uma resposta por sessão anônima.</p><div id="student-activity-results"></div></section>
   </section>
   <section id="projector" class="view" hidden>
     <div class="section-head"><div><p class="eyebrow">TELA COLETIVA</p><h1>Modo projetor</h1><p id="projector-title">Apresentação selecionada</p></div><button class="secondary" id="fullscreen">Tela cheia</button></div><div class="slide projector-slide" id="projector-slide"></div>
-    <div class="panel" id="projector-results" hidden></div><p class="muted small" id="fullscreen-feedback" role="status"></p><button class="secondary" data-go="teacher">Voltar ao painel</button>
+    <div class="panel" id="projector-results" hidden></div><section id="projector-activity" class="panel activity-panel" hidden></section><p class="muted small" id="fullscreen-feedback" role="status"></p><button class="secondary" data-go="teacher">Voltar ao painel</button>
   </section>
 </main>
 </div>
-<footer class="app-footer"><div>UnciClass · Projeto piloto educacional</div><div class="footer-meta"><span>Desenvolvimento: <strong>Aldemar Araujo</strong></span><span>Data da última atualização: <time id="release-date" datetime="2026-12-15">terça-feira, 15/12/2026</time></span><span>Versão: <strong id="release-version">0.5.0</strong></span><span>URL: <a class="history-link" href="https://bit.ly/unciclass" target="_blank" rel="noopener noreferrer">https://bit.ly/unciclass</a></span><span><a class="history-link" href="/historico.html">Histórico das versões</a></span></div></footer>
+<footer class="app-footer"><div>UnciClass · Projeto piloto educacional</div><div class="footer-meta"><span>Desenvolvimento: <strong>Aldemar Araujo</strong></span><span>Data da última atualização: <time id="release-date" datetime="2026-12-15">terça-feira, 15/12/2026</time></span><span>Versão: <strong id="release-version">0.6.0</strong></span><span>URL: <a class="history-link" href="https://bit.ly/unciclass" target="_blank" rel="noopener noreferrer">https://bit.ly/unciclass</a></span><span><a class="history-link" href="/historico.html">Histórico das versões</a></span></div></footer>
 </body>
 </html>

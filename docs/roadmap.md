@@ -7,15 +7,19 @@
 | 0.3.0 | Gerenciamento de salas e acesso do professor | Concluída |
 | 0.4.0 | Importação de apresentações em PDF | Publicada |
 | 0.5.0 | Aprimoramento da sincronização | Publicada |
-| 0.6.0 | Atividades interativas | Próxima etapa |
-| 0.7.0 | Controle de frequência | Planejada |
+| 0.6.0 | Atividades interativas | Publicada |
+| 0.7.0 | Controle de frequência | Próxima etapa |
 | 0.8.0 | Relatórios e exportação de resultados | Planejada |
 | 0.9.0 | Segurança, acessibilidade e testes de carga | Planejada |
 | 1.0.0 | Implantação do piloto na disciplina | Planejada |
 
-## Próxima versão: 0.6.0
+## Próxima versão: 0.7.0
+- Controle de frequência experimental, com definição de critérios de presença e governança antes de qualquer identificação real.
+
+## Entrega 0.6.0
 - Atividades interativas: perguntas de múltipla escolha, verdadeiro ou falso e enquetes vinculadas à aula.
-- Feedback e resultados coletivos sem dados pessoais.
+- Nuvens de palavras e perguntas abertas com revisão docente antes da projeção.
+- Feedback individual configurável e resultados coletivos; até 10 atividades por sala, uma resposta por sessão anônima.
 
 ## Entrega 0.5.0
 - Conexão confirmada somente após receber estado válido; ping/pong automático e indicação do último contato e tempo de ida e volta.

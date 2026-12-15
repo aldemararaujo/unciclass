@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 0.6.0 | terça-feira, 15/12/2026
+- Cinco modalidades de atividades vinculadas às páginas: múltipla escolha, verdadeiro ou falso, enquete, nuvem de palavras e pergunta aberta.
+- Até dez atividades por sala, uma resposta por sessão anônima, feedback individual configurável e resultados coletivos ao encerrar.
+- Revisão docente obrigatória para publicação de até vinte respostas de texto; somente respostas selecionadas aparecem no projetor e para estudantes.
+- Recuperação da resposta em reconexão; compatibilidade com PDF e quiz demonstrativo. 39 testes automatizados aprovados; teste em dispositivos físicos antes do piloto.
+
 ## 0.5.0 | terça-feira, 15/12/2026
 - Confirmação de conexão mediante snapshot válido e verificação ativa por ping/pong automático, compatível com hibernação.
 - Indicação de ausência de internet, reconexão, consulta alternativa, último contato e tempo de ida e volta.

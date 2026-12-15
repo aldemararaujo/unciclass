@@ -164,3 +164,71 @@ test("recuperação de sessão usa token existente, sem novos ingressos ou respo
  assert.equal((await send(f,c,"resume",{token:"bad"})).status,403);assert.equal((await (await send(f,c,"state")).json()).state.participants,2);
  const room=f.objects.get("room:"+c).room;let pong;await room.webSocketMessage({send:m=>pong=m},"ping");assert.equal(pong,"pong");
 });
+
+async function custom(f,code,activity){
+  const r=await send(f,code,"control",{action:"activity-create",activity:{page:0,prompt:"Pergunta fictícia",...activity}},true);
+  assert.equal(r.status,200);return (await r.json()).activities.at(-1);
+}
+const command=(f,code,action,activityId,extra={})=>send(f,code,"control",{action,activityId,...extra},true);
+test("atividade de múltipla escolha: correção privada, contagem pública após fechamento e recuperação",async()=>{
+  const f=await fixture(),{state:{code}}=await make(f);
+  const a=await custom(f,code,{kind:"multiple",options:["A","B"],correct:1,feedback:"immediate",explanation:"Explicação fictícia",page:1});
+  const student=await (await send(f,code,"join",{})).json();
+  assert.equal((await send(f,code,"activities")).status,401);
+  assert.equal((await send(f,code,"control",{action:"activity-open",activityId:a.id})).status,401);
+  const opened=await (await command(f,code,"activity-open",a.id)).json();
+  assert.equal(opened.state.slide,1);assert.equal(opened.state.activity.status,"open");assert.ok(!("correct" in opened.state.activity));
+  assert.equal((await send(f,code,"activity-vote",{activityId:a.id,answer:1})).status,403);
+  const vote=answer=>send(f,code,"activity-vote",{token:student.student,activityId:a.id,answer});
+  const data=await (await vote(1)).json();assert.equal(data.activityResponse.correct,true);assert.equal(data.state.activity.total,1);assert.ok(!("counts" in data.state.activity));
+  assert.equal((await vote(1)).status,200);assert.equal((await vote(0)).status,409);
+  const resumed=await (await send(f,code,"resume",{token:student.student})).json();assert.equal(resumed.activityResponse.answer,1);
+  const closed=await (await command(f,code,"activity-close",a.id)).json();assert.deepEqual(closed.state.activity.counts,[0,1]);assert.equal(closed.state.activity.correct,1);
+  assert.equal((await command(f,code,"activity-hide",a.id)).status,200);
+  assert.equal((await command(f,code,"activity-show",a.id)).status,200);
+});
+test("verdadeiro ou falso com feedback posterior e enquete sem resposta correta",async()=>{
+  const f=await fixture(),{state:{code}}=await make(f);
+  const a=await custom(f,code,{kind:"boolean",correct:0}),b=await custom(f,code,{kind:"poll",options:["X","Y"]});
+  const {student}=await (await send(f,code,"join",{})).json();
+  await command(f,code,"activity-open",a.id);
+  assert.equal((await command(f,code,"activity-open",b.id)).status,409);
+  const vote=(activityId,answer)=>send(f,code,"activity-vote",{token:student,activityId,answer});
+  const first=await (await vote(a.id,1)).json();assert.ok(!("correct" in first.activityResponse));assert.deepEqual(first.state.activity.options,["Verdadeiro","Falso"]);
+  await command(f,code,"activity-close",a.id);
+  assert.equal((await (await send(f,code,"resume",{token:student})).json()).activityResponse.correct,false);
+  await command(f,code,"activity-open",b.id);
+  assert.equal((await vote(a.id,1)).status,409);
+  await vote(b.id,0);
+  const result=await (await command(f,code,"activity-close",b.id)).json();assert.deepEqual(result.state.activity.counts,[1,0]);assert.ok(!("correct" in result.state.activity));
+});
+test("nuvem e pergunta aberta: respostas privadas até seleção docente explícita",async()=>{
+  const f=await fixture(),{state:{code}}=await make(f);
+  const students=await Promise.all([1,2].map(async()=> (await (await send(f,code,"join",{})).json()).student));
+  for(const kind of ["cloud","open"]){
+    const a=await custom(f,code,{kind});await command(f,code,"activity-open",a.id);
+    const values=kind==="cloud"?["Pesquisa","Outro"]:["Resposta fictícia selecionada","Texto fictício não publicado"];
+    for(let i=0;i<2;i++)assert.equal((await send(f,code,"activity-vote",{token:students[i],activityId:a.id,answer:values[i]})).status,200);
+    const closed=await (await command(f,code,"activity-close",a.id)).json();
+    assert.equal(closed.state.activity.published,false);assert.equal(closed.state.activity.total,2);
+    assert.ok(!JSON.stringify(closed.state).includes(values[1]));assert.ok(!JSON.stringify(closed.state).includes(values[1].toLowerCase()));
+    const teacher=await (await send(f,code,"activities",undefined,true)).json();const candidates=teacher.activities.find(x=>x.id===a.id).candidates;
+    assert.equal(candidates.length,2);assert.ok(!students.some(token=>JSON.stringify(teacher).includes(token)));
+    assert.equal((await command(f,code,"activity-publish",a.id,{approved:["invalid"]})).status,400);
+    const selected=candidates.find(x=>x.value===values[0]||x.value===values[0].toLowerCase()).id;
+    const published=await (await command(f,code,"activity-publish",a.id,{approved:[selected]})).json();
+    assert.ok(!JSON.stringify(published.state).includes(values[1].toLowerCase()));assert.ok(!JSON.stringify(published.state).includes(values[1]));
+    if(kind==="cloud")assert.deepEqual(published.state.activity.words,[{word:"pesquisa",count:1}]);else assert.deepEqual(published.state.activity.texts,[values[0]]);
+  }
+});
+test("atividades: limites, alternativas inválidas e isolamento entre salas",async()=>{
+  const f=await fixture(),{state:{code}}=await make(f),other=await make(f);
+  assert.equal((await command(f,code,"activity-create",null,{activity:{page:999,kind:"poll",prompt:"Inválida",options:["a","b"]}})).status,400);
+  assert.equal((await command(f,code,"activity-create",null,{activity:{page:0,kind:"poll",prompt:"Inválida",options:["a","A"]}})).status,400);
+  const a=await custom(f,code,{kind:"cloud"});assert.equal((await command(f,other.state.code,"activity-open",a.id)).status,409);
+  await command(f,code,"activity-open",a.id);
+  const {student}=await (await send(f,code,"join",{})).json();
+  assert.equal((await send(f,code,"activity-vote",{token:student,activityId:a.id,answer:"12345"})).status,400);
+  for(let i=0;i<9;i++)await custom(f,code,{kind:"open",prompt:"Questão fictícia "+i});
+  assert.equal((await command(f,code,"activity-create",null,{activity:{page:0,kind:"open",prompt:"Excesso"}})).status,409);
+});

@@ -1,3 +1,4 @@
+import {activityCommand,active,publicActivity,privateResponse,recordAnswer,teacherActivities} from "./activities.mjs";
 import {libraryAction,purgeLibrary,MAX_DECK_BYTES} from "./library.mjs";
 import {directoryAction} from "./teacher.mjs";
 import {slides} from "../public/model.mjs";
@@ -25,7 +26,7 @@ export function publicState(room,connected=0){
   return {code:room.code,slide:room.slide,revision:room.revision,quiz:room.quiz,
     title:room.title||"Fundamentos da pesquisa",description:room.description||"",connected,participants:Object.keys(room.students).length,
     answers:Object.values(counts).reduce((a,b)=>a+b,0),
-    counts:room.quiz==="closed"?counts:null,deck:room.deck||null,expiresAt:room.expiresAt};
+    counts:room.quiz==="closed"?counts:null,activity:publicActivity(room),activityCount:room.activities?.length||0,deck:room.deck||null,expiresAt:room.expiresAt};
 }
 export async function readBody(request,maxBytes=2048){
   if(!request.headers.get("content-type")?.toLowerCase().startsWith("application/json"))throw Error("Formato inválido.");
@@ -83,7 +84,7 @@ export class Room {
       return this.ctx.blockConcurrencyWhile(()=>libraryAction(this.storage,request,path.slice("/internal/library/".length),parsed));
     }
     let body={};
-    if(method==="POST"){try{body=await readBody(request);}catch{return error("Mensagem JSON inválida ou muito grande.");}}
+    if(method==="POST"){try{body=await readBody(request,path==="/internal/control"||path==="/control"?8192:2048);}catch{return error("Mensagem JSON inválida ou muito grande.");}}
     // Admission commands are short, serialized, and never wait on external services.
     return this.ctx.blockConcurrencyWhile(async()=>{
       if(path.startsWith("/internal/teacher/")&&method==="POST")return directoryAction(this.storage,path.slice("/internal/teacher/".length),body);
@@ -105,6 +106,7 @@ export class Room {
       }
       if(!room)return error("Sala não encontrada ou encerrada.",404);
       if(path==="/state"&&method==="GET")return json({state:this.snapshot(room)});
+      if(path==="/internal/activities"&&method==="GET"&&room.managed)return json({activities:teacherActivities(room)});
       if(path==="/events"&&method==="GET"){
         if(request.headers.get("Upgrade")?.toLowerCase()!=="websocket")return error("WebSocket necessário.",426);
         if(this.ctx.getWebSockets().length>=100)return error("Limite de conexões atingido.",429);
@@ -127,30 +129,44 @@ export class Room {
       const hash=validToken(body.token)?await digest(body.token):null;
       const student=hash&&Object.hasOwn(room.students,hash)?room.students[hash]:null;
       if(path==="/join"||path==="/resume"){
-        if(student)return json({state:this.snapshot(room),student:body.token,answer:student.answer});
+        if(student)return json({state:this.snapshot(room),student:body.token,answer:student.answer,activityResponse:privateResponse(room,student)});
         if(path==="/resume")return error("Sessão inválida. Entre novamente na sala.",403);
         if(Object.keys(room.students).length>=MAX_STUDENTS)return error("Sala lotada.",409);
         const secret=token();room.students[await digest(secret)]={answer:null};
         room.revision++;await this.storage.put("room",room);this.broadcast(this.snapshot(room));
-        return json({state:this.snapshot(room),student:secret,answer:null},201);
+        return json({state:this.snapshot(room),student:secret,answer:null,activityResponse:null},201);
+      }
+      if(path==="/activity-vote"){
+        if(!student)return error("Entre novamente na sala.",403);
+        const result=recordAnswer(room,student,body.activityId,body.answer,token());
+        if(result.error)return error(result.error,result.status);
+        if(!result.unchanged){room.revision++;await this.storage.put("room",room);this.broadcast(this.snapshot(room));}
+        return json({state:this.snapshot(room),activityResponse:privateResponse(room,student)});
       }
       if(path==="/vote"){
         if(!student)return error("Entre novamente na sala.",403);
         if(!["a","b","c"].includes(body.answer))return error("Alternativa inválida.");
         if(student.answer!==null && student.answer===body.answer)return json({state:this.snapshot(room),answer:student.answer});
-        if(room.deck||room.quiz!=="open"||student.answer!==null)return error("Votação encerrada ou resposta já registrada.",409);
+        if(room.deck||active(room)||room.quiz!=="open"||student.answer!==null)return error("Votação encerrada ou resposta já registrada.",409);
         student.answer=body.answer;room.revision++;await this.storage.put("room",room);this.broadcast(this.snapshot(room));
         return json({state:this.snapshot(room),answer:student.answer});
       }
       if(path!=="/internal/control"&&path!=="/control")return error("Rota não encontrada.",404);
       if(path==="/internal/control"&&!room.managed)return error("Sala de versão anterior. Aguarde sua expiração.",409);
       if(path!=="/internal/control"&&(room.managed||!hash||hash!==room.hostHash))return error("Somente o professor pode controlar a sala.",403);
+      if(typeof body.action==="string"&&body.action.startsWith("activity-")){
+        if(room.quiz==="open")return error("Encerre a votação demonstrativa antes de iniciar outra atividade.",409);
+        const result=activityCommand(room,body,room.deck?.pages||slides.length,token());
+        if(result.error)return error(result.error,result.status);
+        room.revision++;await this.storage.put("room",room);this.broadcast(this.snapshot(room));
+        return json({state:this.snapshot(room),activities:teacherActivities(room)});
+      }
       switch(body.action){
         case "slide":
           if(!Number.isInteger(body.slide)||body.slide<0||body.slide>=(room.deck?.pages||slides.length))return error("Slide inválido.");
           room.slide=body.slide;break;
         case "open":
-          if(room.deck||room.quiz!=="idle"||room.slide!==1)return error("Abra a atividade no slide 2, uma única vez.",409);
+          if(room.deck||active(room)||room.quiz!=="idle"||room.slide!==1)return error("Abra a atividade no slide 2, uma única vez.",409);
           room.quiz="open";break;
         case "reveal":
           if(room.quiz!=="open")return error("A votação não está aberta.",409);

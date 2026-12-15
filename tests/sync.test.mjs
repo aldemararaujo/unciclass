@@ -72,3 +72,14 @@ test("timeout HTTP libera controle e não reenvia comando",async()=>{
   const op=c.control("slide",{slide:2});const rejected=assert.rejects(op,/Tempo limite/);await f.clock.tick(SYNC.requestTimeout);await rejected;assert.equal(f.requests.filter(x=>x.path.endsWith("/control")).length,1);assert.equal(c.state.slide,2);
 });
 test("espera progressiva tem aleatoriedade e limite máximo",()=>{assert.equal(retryDelay(1000,0),800);assert.equal(retryDelay(1000,1),1200);assert.equal(retryDelay(30000,1),30000);});
+test("atividade personalizada recupera resposta após perda da confirmação e ao mostrar resultado",async()=>{
+  const f=fixture(),c=f.client,a={id:"a",status:"open"},b={id:"b",status:"closed"};
+  c.attach(student,state(1,1,{activity:a}));f.sockets[0].open();f.sockets[0].message(state(2,1,{activity:a}));
+  f.respond(async path=>{if(path.endsWith("/activity-vote"))throw Error("rede interrompida");return Response.json({state:state(3,1,{activity:a}),answer:null,activityResponse:{activityId:"a",answer:0},student:student.student});});
+  await assert.rejects(c.activityVote("a",0));await f.clock.tick(0);assert.equal(c.activityResponse.answer,0);
+  assert.equal(f.requests.filter(r=>r.path.endsWith("/activity-vote")).length,1);
+  const ws=f.sockets.at(-1);ws.open();ws.message(state(4,1,{activity:a}));
+  f.respond(async()=>Response.json({state:state(5,1,{activity:b}),activityResponse:{activityId:"b",answer:"Texto fictício"}}));
+  ws.message(state(5,1,{activity:b}));await f.clock.tick(0);
+  assert.equal(c.activityResponse.answer,"Texto fictício");
+});

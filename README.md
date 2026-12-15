@@ -1,4 +1,4 @@
-# UnciClass v0.5.0
+# UnciClass v0.6.0
 
 Projeto piloto experimental para apresentações interativas na disciplina Pesquisa em Ciências da Saúde, UNCISAL. Responsável pelo piloto: Aldemar Araujo Castro.
 
@@ -25,6 +25,12 @@ As sessões docentes expiram em oito horas e são revogadas no logout. O código
 - Até três apresentações, 4 MB de imagens por apresentação e 220 kB por página, com expiração em 24 horas. Qualquer pessoa com o código de uma sala ativa pode visualizar as páginas. Não é um repositório acadêmico permanente nem oferece controle institucional.
 - PDF.js empacotado localmente, sem CDN; processamento no navegador. As páginas rasterizadas não preservam texto selecionável, links, animações ou recursos interativos.
 - O quiz demonstrativo permanece apenas nas salas de exemplo.
+
+## Atividades interativas
+- Crie até dez atividades por sala, vinculadas à página atual. Abra uma de cada vez; resultados de alternativas são exibidos após encerramento.
+- Múltipla escolha e verdadeiro ou falso permitem explicação e feedback imediato ou posterior. Enquetes não têm gabarito.
+- Nuvem de palavras e respostas abertas requerem seleção docente explícita (até vinte respostas selecionadas por atividade); não publique dados pessoais. A nuvem representa apenas as respostas aprovadas.
+- Uma resposta por sessão anônima, não por pessoa. Não equivale a avaliação formal ou controle de frequência.
 
 ## Sincronização e conexão instável
 - A indicação verde exige estado válido da sala. A conexão é verificada a cada 20 segundos na aba visível; o tempo de ida e volta informa a latência aproximada do WebSocket, não a latência de exibição de uma página.
