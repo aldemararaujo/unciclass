@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 0.2.2 | terça-feira, 15/12/2026
+- Página pública de histórico das versões, acessível no rodapé do UnciClass.
+- Histórico cronológico com datas e melhorias de cada publicação.
+- Página gerada a partir do registro de alterações do repositório, com verificação automatizada de consistência.
+
 ## 0.2.1 | terça-feira, 15/12/2026
 - Rodapé com autoria, versão e data da última publicação, atualizada pelos metadados do Worker.
 - Registro da validação das salas em três abas independentes.
@@ -19,4 +24,5 @@
 - Worker com endpoint de saúde e configuração de assets.
 - Testes unitários do servidor e do modelo de demonstração.
 - Configuração inicial de cabeçalhos de segurança.
-- Implantação remota pendente; não inclui autenticação real, salas, transmissão, upload ou persistência.
+- Primeira publicação no Cloudflare Workers via GitHub Actions, com sete testes aprovados e verificação da interface e da API de saúde.
+- Nesta versão, não havia autenticação real, salas multiusuário, transmissão em tempo real, upload ou persistência.
