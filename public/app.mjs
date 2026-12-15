@@ -108,7 +108,7 @@ $("quiz").addEventListener("submit",e=>{
 $("quiz").addEventListener("change",()=>{if(!room.state){localFeedback="";renderRoom();}});
 $("fullscreen").addEventListener("click",async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if($("projector-slide").requestFullscreen)await $("projector-slide").requestFullscreen();else $("fullscreen-feedback").textContent="Seu navegador não oferece tela cheia aqui.";}catch{$("fullscreen-feedback").textContent="Não foi possível abrir tela cheia neste navegador.";}});
 async function checkHealth(){
-  try{const response=await fetch("/api/health",{cache:"no-store"});const data=await response.json();if(!response.ok||data.status!=="ok"||data.service!=="UnciClass")throw Error();$("status-text").textContent=data.mode==="rooms"?"Serviço disponível":"Prévia local";$("status-dot").classList.add("online");}
+  try{const response=await fetch("/api/health",{cache:"no-store"});const data=await response.json();if(!response.ok||data.status!=="ok"||data.service!=="UnciClass")throw Error();$("status-text").textContent=data.mode==="rooms"?"Serviço disponível":"Prévia local";if(typeof data.version==="string")$("release-version").textContent=data.version;if(data.mode==="rooms"&&data.updatedAt){const date=new Date(data.updatedAt);if(Number.isFinite(date.getTime())){$("release-date").textContent=new Intl.DateTimeFormat("pt-BR",{timeZone:"America/Sao_Paulo",weekday:"long",day:"2-digit",month:"2-digit",year:"numeric"}).format(date);$("release-date").dateTime=date.toISOString();}}$("status-dot").classList.add("online");}
   catch{$("status-text").textContent="Serviço não verificado";}
 }
 async function init(){
