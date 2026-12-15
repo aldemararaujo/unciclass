@@ -47,6 +47,7 @@
 - Professor, projetor e estudantes sincronizados em abas independentes: testado em três abas; teste no celular informado pelo responsável.
 - Quiz confirmado e resposta preservada ao reconectar: testado em navegador.
 - Acesso docente, segurança, desempenho, governança e acessibilidade aprovados antes do piloto.
+- PDF de exemplo importado em produção e página 3 exibida nos três painéis em abas independentes do Chrome; validação em aparelhos físicos ainda pendente.
 - Teste com a turma completa antes do uso acadêmico regular.
 
 ## Diretrizes de implantação

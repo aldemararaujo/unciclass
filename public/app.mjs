@@ -2,6 +2,16 @@ import {slides,views,assess} from "./model.mjs";
 import {drawQR} from "./qr.mjs";
 import {RoomClient} from "./room-client.mjs";
 const $=id=>document.getElementById(id);
+// A deployment may briefly mix cached HTML with newer JavaScript.
+if(!$("pdf-library")||!$("pdf-sample")||!$("deck-select")){
+  const next=new URL(location.href);
+  if(next.searchParams.get("release")!=="0.4.0-3"){
+    next.searchParams.set("release","0.4.0-3");location.replace(next.href);
+  }else{
+    const message=document.createElement("p");message.setAttribute("role","alert");message.textContent="Atualização em andamento. Recarregue a página para acessar a versão mais recente.";document.getElementById("main")?.prepend(message);
+  }
+}else{
+
 let current=0,view="home",busy=false,localFeedback="",auth=false,authReady=false,authChecked=false,rooms=[],qrLink="",decks=[];
 const room=new RoomClient(()=>{
   if(room.state){current=room.state.slide;if(room.session?.role==="teacher"){const existing=rooms.findIndex(r=>r.code===room.state.code);if(existing>=0)rooms[existing]=room.state;}}
@@ -231,3 +241,5 @@ async function init(){
   if(room.session&&view!=="home"&&room.session.role!==view)room.leave();
 }
 init();
+
+}
