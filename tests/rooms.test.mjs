@@ -232,3 +232,57 @@ test("atividades: limites, alternativas inválidas e isolamento entre salas",asy
   for(let i=0;i<9;i++)await custom(f,code,{kind:"open",prompt:"Questão fictícia "+i});
   assert.equal((await command(f,code,"activity-create",null,{activity:{page:0,kind:"open",prompt:"Excesso"}})).status,409);
 });
+
+test("frequência: abertura docente, confirmação única, privacidade e retomada",async()=>{
+  const f=await fixture(),{state:{code}}=await make(f);
+  const first=await (await send(f,code,"join",{})).json(),second=await (await send(f,code,"join",{})).json();
+  assert.equal((await send(f,code,"attendance",undefined)).status,401);
+  assert.equal((await send(f,code,"control",{action:"attendance-open",minutes:2})).status,401);
+  assert.equal((await send(f,code,"control",{action:"attendance-open",minutes:0},true)).status,400);
+  const opened=await (await send(f,code,"control",{action:"attendance-open",minutes:2},true)).json();
+  const c=opened.state.attendance.checkpoints[0],id=c.id;assert.equal(c.deadline-c.openedAt,120000);
+  assert.equal(c.closedAt,null);assert.equal(f.objects.get("room:"+code).ctx.storage.alarm,c.deadline);
+  assert.equal((await send(f,code,"control",{action:"attendance-open",minutes:2},true)).status,409);
+  assert.equal((await send(f,code,"attendance-confirm",{checkpointId:id})).status,403);
+  const confirm=token=>send(f,code,"attendance-confirm",{checkpointId:id,token});
+  const firstConfirmation=await (await confirm(first.student)).json();
+  assert.deepEqual(firstConfirmation.attendanceConfirmed,[id]);assert.ok(!("confirmed" in firstConfirmation.state.attendance.checkpoints[0]));
+  const repeat=await (await confirm(first.student)).json();assert.equal(repeat.state.revision,firstConfirmation.state.revision);
+  const own=await (await send(f,code,"resume",{token:first.student})).json(),other=await (await send(f,code,"resume",{token:second.student})).json();
+  assert.deepEqual(own.attendanceConfirmed,[id]);assert.deepEqual(other.attendanceConfirmed,[]);
+  const summary=(await (await send(f,code,"attendance",undefined,true)).json()).attendance;
+  assert.equal(summary.checkpoints[0].confirmed,1);assert.ok(!JSON.stringify(summary).includes(first.student));assert.ok(!JSON.stringify(summary).includes(await digest(first.student)));
+  const ended=await (await send(f,code,"control",{action:"attendance-close",checkpointId:id},true)).json();
+  assert.equal(ended.attendance.closed,1);assert.deepEqual(ended.attendance.distribution,[1,1]);
+  assert.equal((await confirm(second.student)).status,409);
+  assert.equal((await confirm(first.student)).status,200);
+  assert.equal(f.objects.get("room:"+code).ctx.storage.alarm,ended.state.expiresAt);
+});
+test("frequência: expiração por alarme e por acesso, separação de salas e limite de chamadas",async()=>{
+  const f=await fixture(),{state:{code}}=await make(f),other=await make(f);
+  const {student}=await (await send(f,code,"join",{})).json();const object=f.objects.get("room:"+code);
+  for(let i=0;i<5;i++){
+    const opened=await (await send(f,code,"control",{action:"attendance-open",minutes:1},true)).json(),check=opened.state.attendance.checkpoints.at(-1);
+    assert.equal((await send(f,other.state.code,"attendance-confirm",{token:student,checkpointId:check.id})).status,403);
+    const room=await object.ctx.storage.get("room");room.checkpoints.at(-1).deadline=Date.now()-1;await object.ctx.storage.put("room",room);
+    if(i%2===0)await object.room.alarm();
+    assert.equal((await send(f,code,"attendance-confirm",{token:student,checkpointId:check.id})).status,409);
+    const {state}=await (await send(f,code,"state")).json();assert.notEqual(state.attendance.checkpoints.at(-1).closedAt,null);assert.equal(object.ctx.storage.alarm,state.expiresAt);
+  }
+  assert.equal((await send(f,code,"control",{action:"attendance-open",minutes:1},true)).status,409);
+  await send(f,code,"control",{action:"close"},true);
+  assert.equal((await send(f,code,"attendance",undefined,true)).status,404);
+});
+test("frequência: chamadas coexistem com atividades e sessões tardias não são rotuladas ausentes",async()=>{
+  const f=await fixture(),{state:{code}}=await make(f);
+  const a=await custom(f,code,{kind:"poll",options:["A","B"]});await command(f,code,"activity-open",a.id);
+  const {student}=await (await send(f,code,"join",{})).json();
+  const opened=await (await send(f,code,"control",{action:"attendance-open",minutes:5},true)).json(),id=opened.state.attendance.checkpoints[0].id;
+  assert.equal(opened.state.activity.id,a.id);
+  await send(f,code,"attendance-confirm",{token:student,checkpointId:id});
+  const vote=await send(f,code,"activity-vote",{token:student,activityId:a.id,answer:0});assert.equal(vote.status,200);
+  await command(f,code,"activity-close",a.id);await send(f,code,"control",{action:"attendance-close",checkpointId:id},true);
+  await send(f,code,"join",{});
+  const {attendance}=await (await send(f,code,"attendance",undefined,true)).json();assert.deepEqual(attendance.distribution,[1,1]);
+  assert.equal(attendance.participants,2);assert.equal(attendance.checkpoints[0].confirmed,1);
+});

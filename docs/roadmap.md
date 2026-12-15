@@ -8,13 +8,18 @@
 | 0.4.0 | Importação de apresentações em PDF | Publicada |
 | 0.5.0 | Aprimoramento da sincronização | Publicada |
 | 0.6.0 | Atividades interativas | Publicada |
-| 0.7.0 | Controle de frequência | Próxima etapa |
-| 0.8.0 | Relatórios e exportação de resultados | Planejada |
+| 0.7.0 | Controle de frequência | Publicada |
+| 0.8.0 | Relatórios e exportação de resultados | Próxima etapa |
 | 0.9.0 | Segurança, acessibilidade e testes de carga | Planejada |
 | 1.0.0 | Implantação do piloto na disciplina | Planejada |
 
-## Próxima versão: 0.7.0
-- Controle de frequência experimental, com definição de critérios de presença e governança antes de qualquer identificação real.
+## Próxima versão: 0.8.0
+- Relatórios e exportação de resultados agregados e anônimos, sem dados pessoais.
+
+## Entrega 0.7.0
+- Até cinco chamadas de 1 a 5 minutos por sala, com encerramento automático pelo servidor ou manual pelo professor.
+- Confirmação única por sessão e recuperação após reconexão; totais agregados apenas no painel docente.
+- Não comprova identidade ou presença física; definir governança antes de qualquer controle nominal ou uso acadêmico oficial.
 
 ## Entrega 0.6.0
 - Atividades interativas: perguntas de múltipla escolha, verdadeiro ou falso e enquetes vinculadas à aula.

@@ -1,13 +1,14 @@
 import {slides,views,assess} from "./model.mjs";
 import {drawQR} from "./qr.mjs";
-import {RoomClient} from "./room-client.mjs?release=0.6.0-1";
-import {ActivityUI} from "./activities-ui.mjs?release=0.6.0-1";
+import {RoomClient} from "./room-client.mjs?release=0.7.0-1";
+import {ActivityUI} from "./activities-ui.mjs?release=0.7.0-1";
+import {AttendanceUI} from "./attendance-ui.mjs?release=0.7.0-1";
 const $=id=>document.getElementById(id);
 // A deployment may briefly mix cached HTML with newer JavaScript.
-if(!$("pdf-library")||!$("pdf-sample")||!$("deck-select")||!$("sync-meta")||!$("teacher-activities")||!$("student-activity")||!$("projector-activity")){
+if(!$("pdf-library")||!$("pdf-sample")||!$("deck-select")||!$("sync-meta")||!$("teacher-activities")||!$("student-activity")||!$("projector-activity")||!$("teacher-attendance")||!$("student-attendance")||!$("projector-attendance")){
   const next=new URL(location.href);
-  if(next.searchParams.get("release")!=="0.6.0-1"){
-    next.searchParams.set("release","0.6.0-1");location.replace(next.href);
+  if(next.searchParams.get("release")!=="0.7.0-1"){
+    next.searchParams.set("release","0.7.0-1");location.replace(next.href);
   }else{
     const message=document.createElement("p");message.setAttribute("role","alert");message.textContent="Atualização em andamento. Recarregue a página para acessar a versão mais recente.";document.getElementById("main")?.prepend(message);
   }
@@ -24,6 +25,7 @@ const room=new RoomClient(()=>{
   if(info.mode!==lastMode){lastMode=info.mode;render();}
 });
 const activityUI=new ActivityUI(room,run,()=>busy,()=>current);
+const attendanceUI=new AttendanceUI(room,run,()=>busy);
 window.addEventListener("offline",()=>room.networkChanged());
 window.addEventListener("online",()=>room.networkChanged());
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)room.wake();});
@@ -123,6 +125,7 @@ function renderRoom(){
   $("projector-results").hidden=!(state&&state.quiz==="closed"&&!state.activity);
   results($("teacher-results"),false);results($("projector-results"),true);
   activityUI.render({host,student:active&&view==="student",projector:active&&view==="projector"});
+  attendanceUI.render({host,student:active&&view==="student",projector:active&&view==="projector"});
   const canVote=!active||room.canAct()&&state.quiz==="open"&&room.answer===null;
   const fieldset=$("quiz").querySelector("fieldset");fieldset.disabled=busy||!canVote;
   $("quiz").querySelector("button").disabled=busy||!canVote;

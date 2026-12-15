@@ -1,3 +1,4 @@
+import {attendanceAlarm,attendanceCommand,confirmAttendance,expireAttendance,ownAttendance,publicAttendance,teacherAttendance} from "./attendance.mjs";
 import {activityCommand,active,publicActivity,privateResponse,recordAnswer,teacherActivities} from "./activities.mjs";
 import {libraryAction,purgeLibrary,MAX_DECK_BYTES} from "./library.mjs";
 import {directoryAction} from "./teacher.mjs";
@@ -26,7 +27,7 @@ export function publicState(room,connected=0){
   return {code:room.code,slide:room.slide,revision:room.revision,quiz:room.quiz,
     title:room.title||"Fundamentos da pesquisa",description:room.description||"",connected,participants:Object.keys(room.students).length,
     answers:Object.values(counts).reduce((a,b)=>a+b,0),
-    counts:room.quiz==="closed"?counts:null,activity:publicActivity(room),activityCount:room.activities?.length||0,deck:room.deck||null,expiresAt:room.expiresAt};
+    counts:room.quiz==="closed"?counts:null,activity:publicActivity(room),activityCount:room.activities?.length||0,attendance:publicAttendance(room),deck:room.deck||null,expiresAt:room.expiresAt};
 }
 export async function readBody(request,maxBytes=2048){
   if(!request.headers.get("content-type")?.toLowerCase().startsWith("application/json"))throw Error("Formato inválido.");
@@ -71,7 +72,8 @@ export class Room {
     this.broadcast({ended:true});
     for(const ws of this.ctx.getWebSockets())try{ws.close(1000,"Sala encerrada");}catch{}
   }
-  async alarm(){await this.ctx.blockConcurrencyWhile(async()=>{const room=await this.storage.get("room");if(room&&room.expiresAt<=Date.now())await this.end();else if(await this.storage.get("library"))await purgeLibrary(this.storage,Date.now(),true);});}
+  async alarm(){await this.ctx.blockConcurrencyWhile(async()=>{const room=await this.storage.get("room");if(room){if(room.expiresAt<=Date.now())await this.end();else{await this.expireCheckpoints(room);await this.storage.setAlarm(attendanceAlarm(room));}}else if(await this.storage.get("library"))await purgeLibrary(this.storage,Date.now(),true);});}
+  async expireCheckpoints(room){if(expireAttendance(room,Date.now())){room.revision++;await this.storage.put("room",room);await this.storage.setAlarm(attendanceAlarm(room));this.broadcast(this.snapshot(room));}}
   async webSocketMessage(ws,message){if(message==="ping"){try{ws.send("pong");}catch{}return;}try{ws.close(1008,"Apenas recepção de eventos");}catch{}}
   async webSocketClose(ws,code,reason){try{ws.close(code,reason);}catch{}await this.connectionChanged(ws);}
   async webSocketError(ws){try{ws.close(1011,"Erro de conexão");}catch{}await this.connectionChanged(ws);}
@@ -105,7 +107,9 @@ export class Room {
         return json({state:this.snapshot(room),...(host?{host}:{})},201);
       }
       if(!room)return error("Sala não encontrada ou encerrada.",404);
+      await this.expireCheckpoints(room);
       if(path==="/state"&&method==="GET")return json({state:this.snapshot(room)});
+      if(path==="/internal/attendance"&&method==="GET"&&room.managed)return json({attendance:teacherAttendance(room)});
       if(path==="/internal/activities"&&method==="GET"&&room.managed)return json({activities:teacherActivities(room)});
       if(path==="/events"&&method==="GET"){
         if(request.headers.get("Upgrade")?.toLowerCase()!=="websocket")return error("WebSocket necessário.",426);
@@ -129,12 +133,19 @@ export class Room {
       const hash=validToken(body.token)?await digest(body.token):null;
       const student=hash&&Object.hasOwn(room.students,hash)?room.students[hash]:null;
       if(path==="/join"||path==="/resume"){
-        if(student)return json({state:this.snapshot(room),student:body.token,answer:student.answer,activityResponse:privateResponse(room,student)});
+        if(student)return json({state:this.snapshot(room),student:body.token,answer:student.answer,activityResponse:privateResponse(room,student),attendanceConfirmed:ownAttendance(student)});
         if(path==="/resume")return error("Sessão inválida. Entre novamente na sala.",403);
         if(Object.keys(room.students).length>=MAX_STUDENTS)return error("Sala lotada.",409);
         const secret=token();room.students[await digest(secret)]={answer:null};
         room.revision++;await this.storage.put("room",room);this.broadcast(this.snapshot(room));
-        return json({state:this.snapshot(room),student:secret,answer:null,activityResponse:null},201);
+        return json({state:this.snapshot(room),student:secret,answer:null,activityResponse:null,attendanceConfirmed:[]},201);
+      }
+      if(path==="/attendance-confirm"){
+        if(!student)return error("Entre novamente na sala.",403);
+        const result=confirmAttendance(room,student,body.checkpointId,Date.now());
+        if(result.error)return error(result.error,result.status);
+        if(!result.unchanged){room.revision++;await this.storage.put("room",room);this.broadcast(this.snapshot(room));}
+        return json({state:this.snapshot(room),attendanceConfirmed:ownAttendance(student)});
       }
       if(path==="/activity-vote"){
         if(!student)return error("Entre novamente na sala.",403);
@@ -154,6 +165,13 @@ export class Room {
       if(path!=="/internal/control"&&path!=="/control")return error("Rota não encontrada.",404);
       if(path==="/internal/control"&&!room.managed)return error("Sala de versão anterior. Aguarde sua expiração.",409);
       if(path!=="/internal/control"&&(room.managed||!hash||hash!==room.hostHash))return error("Somente o professor pode controlar a sala.",403);
+      if(typeof body.action==="string"&&body.action.startsWith("attendance-")){
+        if(!room.managed)return error("Sala não compatível.",409);
+        const result=attendanceCommand(room,body,Date.now(),token());
+        if(result.error)return error(result.error,result.status);
+        room.revision++;await this.storage.put("room",room);await this.storage.setAlarm(attendanceAlarm(room));this.broadcast(this.snapshot(room));
+        return json({state:this.snapshot(room),attendance:teacherAttendance(room)});
+      }
       if(typeof body.action==="string"&&body.action.startsWith("activity-")){
         if(room.quiz==="open")return error("Encerre a votação demonstrativa antes de iniciar outra atividade.",409);
         const result=activityCommand(room,body,room.deck?.pages||slides.length,token());

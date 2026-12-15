@@ -83,3 +83,10 @@ test("atividade personalizada recupera resposta após perda da confirmação e a
   ws.message(state(5,1,{activity:b}));await f.clock.tick(0);
   assert.equal(c.activityResponse.answer,"Texto fictício");
 });
+test("frequência recupera confirmação perdida sem reenviar e limpa ao trocar de sala",async()=>{
+  const f=fixture(),c=f.client;c.attach(student,state());f.sockets[0].open();f.sockets[0].message(state(1,1));
+  f.respond(async path=>{if(path.endsWith("/attendance-confirm"))throw Error("rede interrompida");return Response.json({state:state(2,1),attendanceConfirmed:["chamada-a"],student:student.student});});
+  await assert.rejects(c.confirmAttendance("chamada-a"));await f.clock.tick(0);assert.ok(c.attendanceConfirmed.has("chamada-a"));
+  assert.equal(f.requests.filter(r=>r.path.endsWith("/attendance-confirm")).length,1);
+  c.leave();assert.equal(c.attendanceConfirmed.size,0);
+});

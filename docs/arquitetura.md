@@ -40,3 +40,7 @@ WebSocket hibernável com resposta automática ping/pong e estado confirmado no 
 ## v0.6.0
 - Atividades e respostas no estado temporário do Durable Object. Controle e revisão autenticados; snapshots públicos não contêm gabarito aberto, tokens ou respostas livres não aprovadas.
 - Respostas anônimas de uma sessão são recuperáveis apenas pelo token dessa sessão; publicação coletiva de texto exige seleção docente. Limites de 10 atividades e 20 respostas publicadas por atividade.
+
+## v0.7.0
+- Chamadas e confirmações temporárias no Durable Object de cada sala. Alarme no prazo mais próximo entre fechamento de chamada e expiração de sala; cada requisição também verifica o prazo do servidor.
+- Estado público contém apenas metadados das chamadas. Confirmações próprias exigem token de sessão; contagens e distribuição exigem autenticação docente. Sem controles nominais nem persistência além da sala.

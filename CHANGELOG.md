@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 0.7.0 | terça-feira, 15/12/2026
+- Frequência experimental: até cinco chamadas temporárias por sala, duração entre um e cinco minutos, encerramento docente ou automático.
+- Confirmação única por sessão anônima, recuperação após reconexão e resumo agregado restrito ao professor.
+- Sem identificação nominal, classificação de faltas ou valor acadêmico oficial. Registros temporários apagados com a sala.
+- 43 testes automatizados aprovados, incluindo recuperação, privacidade, limite de chamadas e expiração; validação em aparelhos físicos antes do piloto.
+
 ## 0.6.0 | terça-feira, 15/12/2026
 - Cinco modalidades de atividades vinculadas às páginas: múltipla escolha, verdadeiro ou falso, enquete, nuvem de palavras e pergunta aberta.
 - Até dez atividades por sala, uma resposta por sessão anônima, feedback individual configurável e resultados coletivos ao encerrar.

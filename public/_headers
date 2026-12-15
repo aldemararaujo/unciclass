@@ -19,3 +19,6 @@
 
 /activities-ui.mjs
   Cache-Control: no-cache
+
+/attendance-ui.mjs
+  Cache-Control: no-cache

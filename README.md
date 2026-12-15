@@ -1,4 +1,4 @@
-# UnciClass v0.6.0
+# UnciClass v0.7.0
 
 Projeto piloto experimental para apresentações interativas na disciplina Pesquisa em Ciências da Saúde, UNCISAL. Responsável pelo piloto: Aldemar Araujo Castro.
 
@@ -18,7 +18,7 @@ No Cloudflare Workers & Pages, selecione exclusivamente o Worker `unciclass` > S
 4. Os slides acompanham os comandos docentes. No slide 2, abra a votação e encerre para mostrar as contagens agregadas.
 5. Encerre a sala para eliminar seu estado e respostas da aplicação. Salas expiram em três horas; limite de cinco salas ativas, 80 sessões de estudante e 100 conexões por sala, 40 criações por hora.
 
-As sessões docentes expiram em oito horas e são revogadas no logout. O código é somente de ingresso. Não há controle nominal, presença ou avaliação formal. Não use dados reais de estudantes. Voto único é por sessão, não por identidade. As contagens ao vivo dependem da detecção de encerramento da conexão WebSocket.
+As sessões docentes expiram em oito horas e são revogadas no logout. O código é somente de ingresso. Não há controle nominal de frequência ou avaliação formal. Não use dados reais de estudantes. Voto único é por sessão, não por identidade. As contagens ao vivo dependem da detecção de encerramento da conexão WebSocket.
 
 ## Biblioteca PDF (experimental)
 - Use o botão Importar PDF de exemplo (3 páginas), disponível no painel docente, ou importe somente PDF fictício, não protegido por senha, até 10 MB e 20 páginas. O navegador converte para JPEG; o PDF original e seus metadados não são enviados. As imagens podem conter informação sensível visível, por isso não use material restrito.
@@ -31,6 +31,11 @@ As sessões docentes expiram em oito horas e são revogadas no logout. O código
 - Múltipla escolha e verdadeiro ou falso permitem explicação e feedback imediato ou posterior. Enquetes não têm gabarito.
 - Nuvem de palavras e respostas abertas requerem seleção docente explícita (até vinte respostas selecionadas por atividade); não publique dados pessoais. A nuvem representa apenas as respostas aprovadas.
 - Uma resposta por sessão anônima, não por pessoa. Não equivale a avaliação formal ou controle de frequência.
+
+## Frequência experimental
+- Abra até cinco chamadas de 1 a 5 minutos por sala. Uma fica aberta por vez; encerre manualmente ou aguarde o prazo do servidor. A confirmação exige sessão anônima e ingresso na sala.
+- Uma confirmação por sessão por chamada, idempotente; depois de reconectar, a sessão recupera seu próprio registro. O painel docente autenticado mostra totais e distribuição das chamadas encerradas. Não há nomes, matrículas, localização, identificadores individuais no painel ou exportação na versão atual.
+- Não equivale a frequência acadêmica: uma pessoa pode abrir várias sessões, compartilhar o código ou confirmar remotamente; ingressos tardios aparecem na distribuição sem serem classificados como faltosos. Os dados são temporários e apagados ao encerrar ou expirar a sala. Use apenas testes fictícios até aprovar critérios de presença e governança.
 
 ## Sincronização e conexão instável
 - A indicação verde exige estado válido da sala. A conexão é verificada a cada 20 segundos na aba visível; o tempo de ida e volta informa a latência aproximada do WebSocket, não a latência de exibição de uma página.

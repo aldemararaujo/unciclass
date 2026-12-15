@@ -24,10 +24,11 @@
 <li class="roadmap-row"><strong>v0.4.0</strong><span>Importação de apresentações em PDF</span><span class="roadmap-status done">Publicada</span></li>
 <li class="roadmap-row"><strong>v0.5.0</strong><span>Aprimoramento da sincronização</span><span class="roadmap-status done">Publicada</span></li>
 <li class="roadmap-row"><strong>v0.6.0</strong><span>Atividades interativas</span><span class="roadmap-status done">Publicada</span></li>
-<li class="roadmap-row"><strong>v0.7.0</strong><span>Controle de frequência</span><span class="roadmap-status next">Próxima etapa</span></li>
-<li class="roadmap-row"><strong>v0.8.0</strong><span>Relatórios e exportação de resultados</span><span class="roadmap-status planned">Planejada</span></li>
+<li class="roadmap-row"><strong>v0.7.0</strong><span>Controle de frequência</span><span class="roadmap-status done">Publicada</span></li>
+<li class="roadmap-row"><strong>v0.8.0</strong><span>Relatórios e exportação de resultados</span><span class="roadmap-status next">Próxima etapa</span></li>
 <li class="roadmap-row"><strong>v0.9.0</strong><span>Segurança, acessibilidade e testes de carga</span><span class="roadmap-status planned">Planejada</span></li>
-<li class="roadmap-row"><strong>v1.0.0</strong><span>Implantação do piloto na disciplina</span><span class="roadmap-status planned">Planejada</span></li></ol><div class="roadmap-details"><article class="roadmap-detail roadmap-priority"><h3>Próxima versão: 0.7.0</h3><ul><li>Controle de frequência experimental, com definição de critérios de presença e governança antes de qualquer identificação real.</li></ul></article>
+<li class="roadmap-row"><strong>v1.0.0</strong><span>Implantação do piloto na disciplina</span><span class="roadmap-status planned">Planejada</span></li></ol><div class="roadmap-details"><article class="roadmap-detail roadmap-priority"><h3>Próxima versão: 0.8.0</h3><ul><li>Relatórios e exportação de resultados agregados e anônimos, sem dados pessoais.</li></ul></article>
+<article class="roadmap-detail"><h3>Entrega 0.7.0</h3><ul><li>Até cinco chamadas de 1 a 5 minutos por sala, com encerramento automático pelo servidor ou manual pelo professor.</li><li>Confirmação única por sessão e recuperação após reconexão; totais agregados apenas no painel docente.</li><li>Não comprova identidade ou presença física; definir governança antes de qualquer controle nominal ou uso acadêmico oficial.</li></ul></article>
 <article class="roadmap-detail"><h3>Entrega 0.6.0</h3><ul><li>Atividades interativas: perguntas de múltipla escolha, verdadeiro ou falso e enquetes vinculadas à aula.</li><li>Nuvens de palavras e perguntas abertas com revisão docente antes da projeção.</li><li>Feedback individual configurável e resultados coletivos; até 10 atividades por sala, uma resposta por sessão anônima.</li></ul></article>
 <article class="roadmap-detail"><h3>Entrega 0.5.0</h3><ul><li>Conexão confirmada somente após receber estado válido; ping/pong automático e indicação do último contato e tempo de ida e volta.</li><li>Reconexão com espera progressiva aleatorizada e consulta de recuperação, respeitando a indisponibilidade de internet.</li><li>Recuperação do slide atual e resposta registrada da sessão anônima, sem criar novos ingressos ao reconectar.</li><li>Testes automatizados de falhas, reconexão e recuperação; validar fisicamente a v0.4.0 e v0.5.0 em conexão instável.</li></ul></article>
 <article class="roadmap-detail"><h3>Entrega 0.4.0</h3><ul><li>Importação de PDF de exemplo, com validação de formato e limite de tamanho.</li><li>Biblioteca docente e seleção da apresentação para a sala.</li><li>Visualização sincronizada de páginas pelo professor, projetor e estudantes.</li><li>Testes de armazenamento, privacidade e consumo do plano gratuito.</li></ul></article>
@@ -39,8 +40,17 @@
   <section id="publicacoes" aria-labelledby="publications-title" class="publications-section">
   <h2 id="publications-title">Versões publicadas</h2>
   <ol class="history-timeline" aria-label="Versões em ordem decrescente">
-      <li class="release-card latest"><article aria-labelledby="version-0.6.0">
-        <div class="release-head"><div class="release-version"><h2 id="version-0.6.0">Versão 0.6.0</h2><span class="tag">Mais recente</span></div><time datetime="2026-12-15">terça-feira, 15/12/2026</time></div>
+      <li class="release-card latest"><article aria-labelledby="version-0.7.0">
+        <div class="release-head"><div class="release-version"><h2 id="version-0.7.0">Versão 0.7.0</h2><span class="tag">Mais recente</span></div><time datetime="2026-12-15">terça-feira, 15/12/2026</time></div>
+        <ul>
+          <li>Frequência experimental: até cinco chamadas temporárias por sala, duração entre um e cinco minutos, encerramento docente ou automático.</li>
+          <li>Confirmação única por sessão anônima, recuperação após reconexão e resumo agregado restrito ao professor.</li>
+          <li>Sem identificação nominal, classificação de faltas ou valor acadêmico oficial. Registros temporários apagados com a sala.</li>
+          <li>43 testes automatizados aprovados, incluindo recuperação, privacidade, limite de chamadas e expiração; validação em aparelhos físicos antes do piloto.</li>
+        </ul>
+      </article></li>
+      <li class="release-card"><article aria-labelledby="version-0.6.0">
+        <div class="release-head"><div class="release-version"><h2 id="version-0.6.0">Versão 0.6.0</h2></div><time datetime="2026-12-15">terça-feira, 15/12/2026</time></div>
         <ul>
           <li>Cinco modalidades de atividades vinculadas às páginas: múltipla escolha, verdadeiro ou falso, enquete, nuvem de palavras e pergunta aberta.</li>
           <li>Até dez atividades por sala, uma resposta por sessão anônima, feedback individual configurável e resultados coletivos ao encerrar.</li>
@@ -136,7 +146,7 @@
 </main>
 <footer class="app-footer">
   <div>UnciClass · Projeto piloto educacional</div>
-  <div class="footer-meta"><span>Desenvolvimento: <strong>Aldemar Araujo</strong></span><span>Data da última atualização: <time datetime="2026-12-15">terça-feira, 15/12/2026</time></span><span>Versão: <strong>0.6.0</strong></span><span>URL: <a class="history-link" href="https://bit.ly/unciclass" target="_blank" rel="noopener noreferrer">https://bit.ly/unciclass</a></span></div>
+  <div class="footer-meta"><span>Desenvolvimento: <strong>Aldemar Araujo</strong></span><span>Data da última atualização: <time datetime="2026-12-15">terça-feira, 15/12/2026</time></span><span>Versão: <strong>0.7.0</strong></span><span>URL: <a class="history-link" href="https://bit.ly/unciclass" target="_blank" rel="noopener noreferrer">https://bit.ly/unciclass</a></span></div>
 </footer>
 </body>
 </html>

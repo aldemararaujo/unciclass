@@ -97,3 +97,5 @@
 .activity-review{max-height:24rem;overflow:auto;margin-bottom:.75rem}
 
 #projector:fullscreen{overflow:auto;background:var(--paper);padding:24px}#projector:fullscreen .projector-slide{max-height:70vh;min-height:0}#projector:fullscreen:has(#projector-activity:not([hidden])) .projector-slide{max-height:40vh;min-height:0;aspect-ratio:auto}#projector:fullscreen .activity-panel{font-size:1.2rem}
+
+.attendance-panel{margin:0 0 1rem;border-left:4px solid var(--teal);overflow-wrap:anywhere}.attendance-panel ul{padding-left:1.4rem;margin:.5rem 0}.attendance-panel li{margin:.3rem 0}.attendance-panel select{font:inherit;padding:.6rem;border:1px solid var(--line);border-radius:8px;background:white;color:var(--ink)}#attendance-own:not(:empty){padding:.65rem;background:#e4f1e8;border-radius:8px}
