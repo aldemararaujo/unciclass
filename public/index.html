@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#153b43">
-<title>UnciClass | Ambiente de demonstração</title>
+<title>UnciClass | Salas interativas</title>
 <link rel="stylesheet" href="/styles.css">
 <script type="module" src="/app.mjs"></script>
 </head>
@@ -22,12 +22,19 @@
     <button class="nav-item" data-view="student"><span class="nav-icon">▤</span> Estudante</button>
     <button class="nav-item" data-view="projector"><span class="nav-icon">▣</span> Projetor</button>
   </nav>
-  <div class="sidebar-foot"><span class="tag">V0.1.0</span><p>Ambiente experimental<br>Sem dados reais</p></div>
+  <div class="sidebar-foot"><span class="tag">V0.2.0</span><p>Ambiente experimental<br>Sem dados reais</p></div>
 </aside>
 <main id="main" tabindex="-1">
+  <section class="panel room-panel" id="room-panel" hidden aria-label="Sala virtual">
+    <div class="room-top"><div><h2 id="room-heading">Sala virtual</h2><p id="room-description" class="muted small">Selecione como participar.</p></div><div id="room-code" class="room-code" hidden></div></div>
+    <div class="room-actions" id="room-create" hidden><button class="primary" id="create-room">Criar sala de teste</button><span class="small muted">A chave de controle fica neste navegador.</span></div>
+    <form id="join-room" class="room-actions" hidden><label for="join-code">Código da sala</label><input id="join-code" type="text" minlength="8" maxlength="8" required spellcheck="false" autocapitalize="characters" autocomplete="off" placeholder="8 caracteres"><button class="primary" type="submit">Entrar</button></form>
+    <div id="room-active" class="room-actions" hidden><button class="secondary" id="copy-link">Copiar link para alunos</button><a class="secondary" id="projector-link" target="_blank" rel="noopener noreferrer">Abrir projetor separado</a><button class="secondary" id="leave-room">Sair deste dispositivo</button><button class="secondary danger" id="close-room" hidden>Encerrar sala</button></div>
+    <p id="room-status" class="small" role="status"></p>
+  </section>
   <section id="home" class="view">
     <div class="hero">
-      <div class="hero-copy"><p class="eyebrow">PILOTO EDUCACIONAL</p><h1>A aula acontece<br>em conjunto.</h1><p>Explore as três interfaces que farão parte das aulas interativas de Pesquisa em Ciências da Saúde.</p><button class="primary" data-go="teacher">Explorar a demonstração <span aria-hidden="true">→</span></button></div>
+      <div class="hero-copy"><p class="eyebrow">PILOTO EDUCACIONAL</p><h1>A aula acontece<br>em conjunto.</h1><p>Crie uma sala e acompanhe a apresentação em dispositivos diferentes, com uma atividade anônima de demonstração.</p><button class="primary" data-go="teacher">Abrir painel do professor <span aria-hidden="true">→</span></button></div>
       <div class="hero-visual" aria-hidden="true">
       <div class="visual-window"><div class="window-top"><span></span><span></span><span></span></div><div class="window-slide"><div class="mini-line"></div><div class="mini-title">Da pergunta<br>à evidência.</div><div class="mini-foot">01 / 03</div></div><div class="window-controls"><span></span><span></span><span></span></div></div>
       <div class="visual-phone"><div class="phone-notch"></div><div class="phone-title">Sua vez</div><div class="phone-option"></div><div class="phone-option selected"></div><div class="phone-option"></div><div class="phone-button"></div></div>
@@ -39,29 +46,29 @@
       <button class="role-card" data-go="student"><span class="role-symbol">▤</span><strong>Estudante</strong><span>Acompanhe e responda uma pergunta.</span><span class="role-link">Abrir aula →</span></button>
       <button class="role-card" data-go="projector"><span class="role-symbol">▣</span><strong>Projetor</strong><span>Veja a tela coletiva em formato amplo.</span><span class="role-link">Abrir projeção →</span></button>
     </div>
-    <div class="note"><strong>Demonstração local.</strong> As interfaces usam material fictício. Salas virtuais, conexão entre dispositivos e autenticação serão implementadas nas próximas versões.</div>
+    <div class="note"><strong>Piloto experimental.</strong> Use somente material fictício. Nenhum nome, matrícula ou dado de estudante deve ser inserido. Não há autenticação institucional.</div>
   </section>
   <section id="teacher" class="view" hidden>
     <div class="section-head"><div><p class="eyebrow">PAINEL DO PROFESSOR</p><h1>Fundamentos da pesquisa</h1><p>Apresentação demonstrativa · 3 slides</p></div><button data-go="projector" class="secondary">Ver projeção</button></div>
     <div class="teacher-layout"><div>
       <div class="slide" id="teacher-slide"></div>
       <div class="controls"><button class="secondary" id="prev">← Anterior</button><span id="counter" aria-live="polite"></span><button class="primary" id="next">Próximo →</button></div>
-    </div><aside class="panel"><h2>Slides</h2><div id="thumbnails"></div><div class="note small">A navegação afeta somente esta página. A transmissão em tempo real pertence à etapa 05.</div></aside></div>
+    </div><aside class="panel"><h2>Slides</h2><div id="thumbnails"></div><div id="teacher-quiz" hidden><h2>Atividade da sala</h2><p id="quiz-summary" class="small muted"></p><div class="room-actions"><button class="primary" id="open-quiz">Abrir votação</button><button class="secondary" id="reveal-quiz">Encerrar e mostrar resultado</button></div><div id="teacher-results" class="small"></div></div><div class="note small">Sem sala, a navegação é local. Em sala, somente o dispositivo que a criou controla os slides.</div></aside></div>
   </section>
   <section id="student" class="view" hidden>
-    <div class="section-head"><div><p class="eyebrow">INTERFACE DO ESTUDANTE</p><h1>Acompanhe a aula</h1><p>Fundamentos da pesquisa</p></div><span class="tag">Modo local</span></div>
+    <div class="section-head"><div><p class="eyebrow">INTERFACE DO ESTUDANTE</p><h1>Acompanhe a aula</h1><p>Fundamentos da pesquisa</p></div><span class="tag" id="student-mode">Modo local</span></div>
     <div class="student-layout"><div class="slide" id="student-slide"></div><form id="quiz" class="panel quiz"><h2>Verifique sua compreensão</h2><p>Qual delineamento permite estimar diretamente a prevalência de uma condição?</p><fieldset><legend class="sr-only">Escolha uma alternativa</legend>
     <label><input type="radio" name="answer" value="a" required> Ensaio clínico randomizado</label>
     <label><input type="radio" name="answer" value="b"> Estudo transversal</label>
     <label><input type="radio" name="answer" value="c"> Relato de caso</label>
-    </fieldset><button class="primary" type="submit">Conferir resposta</button><div id="feedback" role="status"></div><p class="small muted">A resposta permanece apenas nesta página.</p></form></div>
+    </fieldset><button class="primary" type="submit">Conferir resposta</button><div id="feedback" role="status"></div><p class="small muted" id="quiz-note">A resposta permanece apenas nesta página.</p></form></div>
   </section>
   <section id="projector" class="view" hidden>
-    <div class="section-head"><div><p class="eyebrow">TELA COLETIVA</p><h1>Modo projetor</h1><p>Prévia local da apresentação selecionada</p></div><button class="secondary" id="fullscreen">Tela cheia</button></div><div class="slide projector-slide" id="projector-slide"></div>
-    <p class="muted small" id="fullscreen-feedback" role="status"></p><button class="secondary" data-go="teacher">Voltar ao painel</button>
+    <div class="section-head"><div><p class="eyebrow">TELA COLETIVA</p><h1>Modo projetor</h1><p>Apresentação selecionada</p></div><button class="secondary" id="fullscreen">Tela cheia</button></div><div class="slide projector-slide" id="projector-slide"></div>
+    <div class="panel" id="projector-results" hidden></div><p class="muted small" id="fullscreen-feedback" role="status"></p><button class="secondary" data-go="teacher">Voltar ao painel</button>
   </section>
 </main>
 </div>
-<footer>UnciClass <span>·</span> Projeto piloto educacional <span>·</span> V0.1.0</footer>
+<footer>UnciClass <span>·</span> Projeto piloto educacional <span>·</span> V0.2.0</footer>
 </body>
 </html>
