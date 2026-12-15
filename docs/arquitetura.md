@@ -30,3 +30,6 @@ Um Durable Object SQLite por código aleatório de oito caracteres mantém a rev
 
 ## v0.3.0
 O Worker valida a sessão docente antes de listar, criar ou controlar salas. O Durable Object nomeado teacher-dashboard-v1 mantém o índice temporário de salas e o hash das sessões docentes; cada Room permanece isolada e expira em três horas. O contador de estudantes conectados deriva de hashes distintos das sessões associadas a WebSockets hibernáveis. O QR Code é calculado localmente no navegador e contém apenas o endereço de ingresso. As sessões legadas da v0.2.4 não fazem parte do painel e expiram normalmente.
+
+## v0.4.0
+PDF.js local rasteriza até 20 páginas; biblioteca temporária em Durable Object SQLite separado, sem R2/D1. Três apresentações de até 4 MB, expiração 24 h por alarm; salas só selecionam material com mais de três horas de validade. Os snapshots contêm metadados e índice, não binários; imagens JPEG são entregues por código de sala ativo, sem cache persistente intencional.

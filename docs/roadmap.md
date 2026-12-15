@@ -5,15 +5,19 @@
 | 0.1.0 | Infraestrutura, arquitetura e demonstração inicial | Concluída |
 | 0.2.4 | Salas, sincronização, quiz, histórico e planejamento | Publicada |
 | 0.3.0 | Gerenciamento de salas e acesso do professor | Concluída |
-| 0.4.0 | Importação de apresentações em PDF | Próxima etapa |
-| 0.5.0 | Aprimoramento da sincronização | Planejada |
+| 0.4.0 | Importação de apresentações em PDF | Publicada |
+| 0.5.0 | Aprimoramento da sincronização | Próxima etapa |
 | 0.6.0 | Atividades interativas | Planejada |
 | 0.7.0 | Controle de frequência | Planejada |
 | 0.8.0 | Relatórios e exportação de resultados | Planejada |
 | 0.9.0 | Segurança, acessibilidade e testes de carga | Planejada |
 | 1.0.0 | Implantação do piloto na disciplina | Planejada |
 
-## Próxima versão: 0.4.0
+## Próxima versão: 0.5.0
+- Validar a importação e a navegação em aparelhos físicos distintos e sob conexão instável.
+- Aprimorar reconexão, latência, recuperação e indicadores de sincronização.
+
+## Entrega 0.4.0
 - Importação de PDF de exemplo, com validação de formato e limite de tamanho.
 - Biblioteca docente e seleção da apresentação para a sala.
 - Visualização sincronizada de páginas pelo professor, projetor e estudantes.
@@ -24,7 +28,7 @@
 - Painel de aulas, título e descrição, abertura, retomada e encerramento.
 - QR Code para ingresso dos estudantes, sem serviço externo.
 - Contador de sessões de estudante conectadas e indicador de conexão em tempo real.
-- Ativação da chave e testes simultâneos em aparelhos físicos distintos ainda pendentes.
+- Chave docente ativada; fluxos em três abas validados e teste no celular concluído conforme relato do responsável.
 
 ## Como a aula funcionará
 - O professor gerencia a aula e controla a apresentação.
@@ -40,13 +44,13 @@
 
 ## Critérios de validação
 - Serviço demonstrativo publicado e API de saúde verificada: concluído.
-- Professor, projetor e estudantes sincronizados em abas independentes: testado; validar em aparelhos físicos distintos.
+- Professor, projetor e estudantes sincronizados em abas independentes: testado em três abas; teste no celular informado pelo responsável.
 - Quiz confirmado e resposta preservada ao reconectar: testado em navegador.
 - Acesso docente, segurança, desempenho, governança e acessibilidade aprovados antes do piloto.
 - Teste com a turma completa antes do uso acadêmico regular.
 
 ## Diretrizes de implantação
-- Concluir a configuração do acesso docente e a validação em aparelhos físicos da v0.3.0 antes de importar PDFs didáticos na v0.4.0.
+- Usar somente PDFs fictícios na v0.4.0; validar importação e sincronização em aparelhos físicos antes do uso regular.
 - Manter o desenvolvimento no plano gratuito, sem contratação de serviços pagos sem autorização.
 - Não coletar dados pessoais dos estudantes até a validação dos mecanismos de segurança e governança.
 - As versões futuras são metas, sem datas de entrega pactuadas; a estimativa inicial de seis semanas depende da infraestrutura e da disponibilidade do responsável.

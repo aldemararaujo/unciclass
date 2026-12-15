@@ -9,6 +9,7 @@ class Storage {
   async put(k,v){this.data.set(k,structuredClone(v));}
   async setAlarm(v){this.alarm=v;}
   async deleteAlarm(){this.alarm=null;}
+  async delete(k){this.data.delete(k);}
   async deleteAll(){this.data.clear();}
 }
 class Context {
@@ -117,4 +118,40 @@ test("rotação de chave e expiração de sessão impedem reutilização",async(
   const sessions=await storage.get("sessions");for(const value of Object.values(sessions))value.expiresAt=Date.now()-1;
   await storage.put("sessions",sessions);
   assert.equal((await f.api("",undefined,true)).status,401);
+});
+
+test("biblioteca PDF: acesso, formato, seleção, isolamento e navegação",async()=>{
+  const f=await fixture(),headers={Cookie:f.cookie};
+  const page=Buffer.from([255,216,255,217]).toString("base64");
+  assert.equal((await f.raw("/library")).status,401);
+  assert.equal((await f.raw("/library",{title:"Sem autenticação",pages:[page]})).status,401);
+  assert.equal((await f.raw("/library",{title:"Inválido",pages:["YWJj"]},headers)).status,400);
+  assert.equal((await f.raw("/library",{title:"Excesso",pages:Array(21).fill(page)},headers)).status,400);
+  const imported=await f.raw("/library",{title:"PDF fictício",pages:Array(4).fill(page)},headers);
+  assert.equal(imported.status,201);
+  const {deck}=await imported.json();
+  assert.equal(deck.pages,4);
+  assert.equal((await (await f.raw("/library",undefined,headers)).json()).decks.length,1);
+  const created=await f.api("",{title:"Sala PDF",deckId:deck.id},true);
+  assert.equal(created.status,201);
+  const {state}=await created.json();
+  assert.equal(state.deck.pages,4);
+  const pageResponse=await f.raw("/rooms/"+state.code+"/page/3");
+  assert.equal(pageResponse.status,200);assert.equal(pageResponse.headers.get("Content-Type"),"image/jpeg");
+  assert.deepEqual(new Uint8Array(await pageResponse.arrayBuffer()),new Uint8Array([255,216,255,217]));
+  assert.equal((await f.raw("/rooms/"+state.code+"/page/4")).status,404);
+  const other=await make(f);
+  assert.equal((await f.raw("/rooms/"+other.state.code+"/page/0")).status,404);
+  assert.equal((await f.raw("/library/"+deck.id)).status,404);
+  assert.equal((await send(f,state.code,"control",{action:"slide",slide:3},true)).status,200);
+  assert.equal((await send(f,state.code,"control",{action:"slide",slide:4},true)).status,400);
+  assert.equal((await send(f,state.code,"control",{action:"open"},true)).status,409);
+  assert.equal((await f.api("",{title:"Outro",deckId:"a".repeat(64)},true)).status,404);
+  const storage=f.objects.get("pdf-library-v1").ctx.storage;
+  const list=await storage.get("library");list[0].expiresAt=Date.now()+60000;await storage.put("library",list);
+  assert.equal((await f.api("",{title:"Expiração",deckId:deck.id},true)).status,409);
+  list[0].expiresAt=Date.now()-1;await storage.put("library",list);
+  await f.objects.get("pdf-library-v1").room.alarm();
+  assert.equal((await (await f.raw("/library",undefined,headers)).json()).decks.length,0);
+  assert.equal((await f.raw("/rooms/"+state.code+"/page/0")).status,404);
 });

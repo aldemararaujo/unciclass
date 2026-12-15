@@ -1,3 +1,4 @@
+import {libraryAction,purgeLibrary,MAX_DECK_BYTES} from "./library.mjs";
 import {directoryAction} from "./teacher.mjs";
 import {slides} from "../public/model.mjs";
 
@@ -24,14 +25,14 @@ export function publicState(room,connected=0){
   return {code:room.code,slide:room.slide,revision:room.revision,quiz:room.quiz,
     title:room.title||"Fundamentos da pesquisa",description:room.description||"",connected,participants:Object.keys(room.students).length,
     answers:Object.values(counts).reduce((a,b)=>a+b,0),
-    counts:room.quiz==="closed"?counts:null,expiresAt:room.expiresAt};
+    counts:room.quiz==="closed"?counts:null,deck:room.deck||null,expiresAt:room.expiresAt};
 }
-export async function readBody(request){
+export async function readBody(request,maxBytes=2048){
   if(!request.headers.get("content-type")?.toLowerCase().startsWith("application/json"))throw Error("Formato inválido.");
-  if(Number(request.headers.get("content-length"))>2048)throw Error("Mensagem muito grande.");
+  if(Number(request.headers.get("content-length"))>maxBytes)throw Error("Mensagem muito grande.");
   const reader=request.body?.getReader(); if(!reader)throw Error("Mensagem ausente.");
   const chunks=[];let size=0;
-  while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>2048){await reader.cancel();throw Error("Mensagem muito grande.");}chunks.push(value);}
+  while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>maxBytes){await reader.cancel();throw Error("Mensagem muito grande.");}chunks.push(value);}
   const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}
   const body=JSON.parse(new TextDecoder().decode(bytes));
   if(!body||typeof body!=="object"||Array.isArray(body))throw Error("Mensagem inválida.");
@@ -67,13 +68,18 @@ export class Room {
     this.broadcast({ended:true});
     for(const ws of this.ctx.getWebSockets())try{ws.close(1000,"Sala encerrada");}catch{}
   }
-  async alarm(){await this.ctx.blockConcurrencyWhile(async()=>{const room=await this.storage.get("room");if(room&&room.expiresAt<=Date.now())await this.end();});}
+  async alarm(){await this.ctx.blockConcurrencyWhile(async()=>{const room=await this.storage.get("room");if(room&&room.expiresAt<=Date.now())await this.end();else if(await this.storage.get("library"))await purgeLibrary(this.storage,Date.now(),true);});}
   async webSocketMessage(ws){try{ws.close(1008,"Apenas recepção de eventos");}catch{}}
   async webSocketClose(ws,code,reason){try{ws.close(code,reason);}catch{}await this.connectionChanged(ws);}
   async webSocketError(ws){try{ws.close(1011,"Erro de conexão");}catch{}await this.connectionChanged(ws);}
   async fetch(request){
     const path=new URL(request.url).pathname;
     const method=request.method;
+    if(path.startsWith("/internal/library/")){
+      let parsed;
+      if(path==="/internal/library/import"&&method==="POST"){try{parsed=await readBody(request,Math.ceil(MAX_DECK_BYTES/3)*4+8192);}catch{return error("Importação inválida ou muito grande.");}}
+      return this.ctx.blockConcurrencyWhile(()=>libraryAction(this.storage,request,path.slice("/internal/library/".length),parsed));
+    }
     let body={};
     if(method==="POST"){try{body=await readBody(request);}catch{return error("Mensagem JSON inválida ou muito grande.");}}
     // Admission commands are short, serialized, and never wait on external services.
@@ -91,7 +97,7 @@ export class Room {
         if(room)return error("Código ocupado.",409);
         if(!codePattern.test(body.code??""))return error("Código inválido.");
         const host=body.managed?null:token();
-        room={code:body.code,managed:!!body.managed,hostHash:host?await digest(host):null,title:body.title||"Fundamentos da pesquisa",description:body.description||"",slide:0,revision:0,quiz:"idle",students:{},expiresAt:Date.now()+ROOM_TTL};
+        room={code:body.code,managed:!!body.managed,hostHash:host?await digest(host):null,title:body.title||"Fundamentos da pesquisa",description:body.description||"",deck:body.deck||null,slide:0,revision:0,quiz:"idle",students:{},expiresAt:Date.now()+ROOM_TTL};
         await this.storage.put("room",room);await this.storage.setAlarm(room.expiresAt);
         return json({state:this.snapshot(room),...(host?{host}:{})},201);
       }
@@ -129,7 +135,7 @@ export class Room {
         if(!student)return error("Entre novamente na sala.",403);
         if(!["a","b","c"].includes(body.answer))return error("Alternativa inválida.");
         if(student.answer!==null && student.answer===body.answer)return json({state:this.snapshot(room),answer:student.answer});
-        if(room.quiz!=="open"||student.answer!==null)return error("Votação encerrada ou resposta já registrada.",409);
+        if(room.deck||room.quiz!=="open"||student.answer!==null)return error("Votação encerrada ou resposta já registrada.",409);
         student.answer=body.answer;room.revision++;await this.storage.put("room",room);this.broadcast(this.snapshot(room));
         return json({state:this.snapshot(room),answer:student.answer});
       }
@@ -138,10 +144,10 @@ export class Room {
       if(path!=="/internal/control"&&(room.managed||!hash||hash!==room.hostHash))return error("Somente o professor pode controlar a sala.",403);
       switch(body.action){
         case "slide":
-          if(!Number.isInteger(body.slide)||body.slide<0||body.slide>=slides.length)return error("Slide inválido.");
+          if(!Number.isInteger(body.slide)||body.slide<0||body.slide>=(room.deck?.pages||slides.length))return error("Slide inválido.");
           room.slide=body.slide;break;
         case "open":
-          if(room.quiz!=="idle"||room.slide!==1)return error("Abra a atividade no slide 2, uma única vez.",409);
+          if(room.deck||room.quiz!=="idle"||room.slide!==1)return error("Abra a atividade no slide 2, uma única vez.",409);
           room.quiz="open";break;
         case "reveal":
           if(room.quiz!=="open")return error("A votação não está aberta.",409);

@@ -1,14 +1,26 @@
-import {slides,views,clampSlide,assess} from "./model.mjs";
+import {slides,views,assess} from "./model.mjs";
 import {drawQR} from "./qr.mjs";
 import {RoomClient} from "./room-client.mjs";
 const $=id=>document.getElementById(id);
-let current=0,view="home",busy=false,localFeedback="",auth=false,authReady=false,authChecked=false,rooms=[],qrLink="";
+let current=0,view="home",busy=false,localFeedback="",auth=false,authReady=false,authChecked=false,rooms=[],qrLink="",decks=[];
 const room=new RoomClient(()=>{
   if(room.state){current=room.state.slide;if(room.session?.role==="teacher"){const existing=rooms.findIndex(r=>r.code===room.state.code);if(existing>=0)rooms[existing]=room.state;}}
-  render();
+  if(!room.state)current=0;render();
 },message=>{$("room-status").textContent=message;$("room-status").dataset.connected=String(message==="Conectado em tempo real.");});
+const pageCount=()=>room.state?.deck?.pages||slides.length;
 function slideContent(container){
-  container.replaceChildren();
+  const deck=room.state?.deck;
+  if(deck){
+    const key=room.state.code+":"+current;
+    if(container.dataset.page===key)return;
+    container.dataset.page=key;container.classList.add("pdf-slide");container.replaceChildren();
+    const image=document.createElement("img");image.alt=deck.title+", página "+(current+1)+" de "+deck.pages;
+    image.src="/api/rooms/"+room.state.code+"/page/"+current;
+    const caption=document.createElement("p");caption.className="pdf-caption";caption.textContent=(current+1)+" / "+deck.pages;
+    image.addEventListener("error",()=>{caption.textContent="Página indisponível. Recarregue a página para tentar novamente.";});
+    container.append(image,caption);return;
+  }
+  delete container.dataset.page;container.classList.remove("pdf-slide");container.replaceChildren();
   const kicker=document.createElement("div");kicker.className="kicker";kicker.textContent="Pesquisa em Ciências da Saúde";
   const heading=document.createElement("h2");heading.textContent=slides[current].title;
   const body=document.createElement("p");body.textContent=slides[current].body;
@@ -28,6 +40,9 @@ function renderDashboard(){
   $("teacher-login").hidden=auth;
   $("teacher-logout").hidden=!auth;
   $("teacher-dashboard").hidden=!auth;
+  $("pdf-library").hidden=!auth;
+  $("pdf-import").disabled=busy;
+  $("deck-select").disabled=busy;
   $("login-form").hidden=!authReady||auth;
   $("login-form").querySelector("button").disabled=busy;
   $("teacher-layout").hidden=!auth||room.session?.role!=="teacher"||!room.state;
@@ -64,7 +79,9 @@ function renderRoom(){
     if(qrLink!==link){try{drawQR($("room-qr"),link);$("room-qr").hidden=false;qrLink=link;}catch{$("room-qr").hidden=true;}}
     $("projector-link").href=location.origin+"/?room="+room.session.code+"#projector";
   }
-  $("teacher-quiz").hidden=!host;
+  $("teacher-quiz").hidden=!host||!!state?.deck;
+  $("quiz").hidden=!!(active&&state.deck);
+  $("student-slide").parentElement.classList.toggle("pdf-layout",!!(active&&state.deck));
   $("student-mode").textContent=active?"Sala "+room.session.code:"Modo local";
   $("student-title").textContent=active?state.title:"Fundamentos da pesquisa";
   $("projector-title").textContent=active?state.title:"Apresentação selecionada";
@@ -91,12 +108,14 @@ function renderRoom(){
   }
 }
 function render(){
-  ["teacher-slide","student-slide","projector-slide"].forEach(id=>slideContent($(id)));
-  $("counter").textContent="Slide "+(current+1)+" de "+slides.length;
+  if(room.state?.deck){
+    if(["teacher","student","projector"].includes(view))slideContent($(view+"-slide"));
+  }else ["teacher-slide","student-slide","projector-slide"].forEach(id=>slideContent($(id)));
+  $("counter").textContent="Página "+(current+1)+" de "+pageCount();
   const blocked=busy||!!room.state&&(room.session?.role!=="teacher"||!auth);
-  $("prev").disabled=blocked||current===0;$("next").disabled=blocked||current===slides.length-1;
-  $("thumbnails").replaceChildren(...slides.map((slide,index)=>{
-    const b=document.createElement("button");b.className="thumb";b.type="button";b.textContent=(index+1)+". "+slide.title;b.setAttribute("aria-current",String(index===current));b.disabled=blocked;b.addEventListener("click",()=>setSlide(index));return b;
+  $("prev").disabled=blocked||current===0;$("next").disabled=blocked||current===pageCount()-1;
+  $("thumbnails").replaceChildren(...Array.from({length:pageCount()},(_,index)=>{
+    const b=document.createElement("button");b.className="thumb";b.type="button";b.textContent=room.state?.deck?"Página "+(index+1):(index+1)+". "+slides[index].title;b.setAttribute("aria-current",String(index===current));b.disabled=blocked;b.addEventListener("click",()=>setSlide(index));return b;
   }));
   renderRoom();
 }
@@ -107,7 +126,7 @@ async function run(action){
   finally{busy=false;render();}
 }
 function setSlide(index){
-  const i=clampSlide(index);
+  const i=Math.max(0,Math.min(pageCount()-1,Math.floor(Number(index)||0)));
   if(room.state){if(room.session?.role==="teacher"&&auth)run(()=>room.control("slide",{slide:i}));}
   else{current=i;render();}
 }
@@ -134,25 +153,51 @@ async function teacherRequest(path,body){
 async function refreshRooms(){
   if(!auth)return;
   try{const data=await teacherRequest("/api/rooms");rooms=data.rooms;render();}
-  catch(e){if(e.status===401){auth=false;rooms=[];if(room.session?.role==="teacher")room.leave();$("auth-status").textContent="Sessão expirada. Entre novamente.";render();}else $("room-status").textContent=e.message;}
+  catch(e){if(e.status===401){auth=false;rooms=[];decks=[];renderDecks();if(room.session?.role==="teacher")room.leave();$("auth-status").textContent="Sessão expirada. Entre novamente.";render();}else $("room-status").textContent=e.message;}
 }
+function renderDecks(){
+  const selector=$("deck-select"),previous=selector.value,list=$("pdf-list");selector.replaceChildren(new Option("Demonstração de pesquisa (3 slides)",""));list.replaceChildren();
+  for(const deck of decks){
+    const label=deck.title+" ("+deck.pages+" páginas)";
+    const option=new Option(label,deck.id);option.disabled=deck.expiresAt-Date.now()<=3*3600000+60000;selector.add(option);
+    const p=document.createElement("p");p.className="small";p.textContent=label+" · expira "+new Intl.DateTimeFormat("pt-BR",{timeZone:"America/Sao_Paulo",weekday:"long",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}).format(new Date(deck.expiresAt));list.append(p);
+  }
+  if(decks.some(d=>d.id===previous))selector.value=previous;
+  if(!decks.length)list.textContent="Nenhuma apresentação importada.";
+}
+async function refreshDecks(){
+  try{decks=(await teacherRequest("/api/library")).decks;renderDecks();}
+  catch(e){$("pdf-status").textContent=e.message;}
+}
+$("pdf-form").addEventListener("submit",async e=>{
+  e.preventDefault();if(busy||!auth)return;busy=true;render();
+  const status=$("pdf-status");
+  try{
+    const {rasterizePDF}=await import("./pdf-import.mjs");
+    const pages=await rasterizePDF($("pdf-file").files[0],(n,total)=>{status.textContent="Convertendo página "+n+" de "+total+"...";});
+    status.textContent="Enviando imagens de página...";
+    const data=await teacherRequest("/api/library",{title:$("pdf-title").value,pages});
+    await refreshDecks();$("deck-select").value=data.deck.id;$("pdf-form").reset();status.textContent="Apresentação importada e selecionada para a próxima sala.";
+  }catch(e){status.textContent=e.message||"Não foi possível importar o PDF.";}
+  finally{busy=false;render();}
+});
 async function checkTeacher(){
   try{const data=await teacherRequest("/api/teacher/session");auth=data.authenticated;authReady=data.configured;authChecked=true;
     $("auth-status").textContent=authReady?"Entre com sua chave de acesso docente.":"Acesso docente ainda não configurado no servidor.";
     if(!auth&&room.session?.role==="teacher")room.leave();
-    render();if(auth)await refreshRooms();
+    render();if(auth){await refreshRooms();await refreshDecks();}
   }catch{$("auth-status").textContent="Não foi possível verificar o acesso docente. A prévia estática não possui autenticação.";auth=false;authReady=false;authChecked=true;render();}
 }
 $("login-form").addEventListener("submit",async e=>{
   e.preventDefault();if(busy)return;busy=true;render();
   const input=$("access-key"),key=input.value;input.value="";
-  try{await teacherRequest("/api/teacher/login",{key});auth=true;await refreshRooms();}
+  try{await teacherRequest("/api/teacher/login",{key});auth=true;await refreshRooms();await refreshDecks();}
   catch(e){$("auth-status").textContent=e.message;}
   finally{busy=false;render();}
 });
-$("teacher-logout").addEventListener("click",()=>run(async()=>{await teacherRequest("/api/teacher/logout",{});auth=false;rooms=[];if(room.session?.role==="teacher")room.leave();await checkTeacher();}));
+$("teacher-logout").addEventListener("click",()=>run(async()=>{await teacherRequest("/api/teacher/logout",{});auth=false;rooms=[];decks=[];renderDecks();if(room.session?.role==="teacher")room.leave();await checkTeacher();}));
 $("refresh-rooms").addEventListener("click",()=>run(refreshRooms));
-$("create-form").addEventListener("submit",e=>{e.preventDefault();run(async()=>{await room.create($("room-title").value,$("room-details").value);$("create-form").reset();await refreshRooms();});});
+$("create-form").addEventListener("submit",e=>{e.preventDefault();run(async()=>{await room.create($("room-title").value,$("room-details").value,$("deck-select").value);$("create-form").reset();await refreshRooms();});});
 $("join-room").addEventListener("submit",e=>{e.preventDefault();const code=$("join-code").value.trim().toUpperCase();run(()=>room.join(code,view==="student"?"student":"projector"));});
 $("copy-link").addEventListener("click",async()=>{if(!room.session)return;const link=location.origin+"/?room="+room.session.code+"#student";try{await navigator.clipboard.writeText(link);$("room-status").textContent="Link dos estudantes copiado.";}catch{$("room-status").textContent="Link para alunos: "+link;}});
 $("leave-room").addEventListener("click",()=>{if(room.session?.role!=="teacher"){history.replaceState(null,"",location.pathname+location.hash);room.leave();}});

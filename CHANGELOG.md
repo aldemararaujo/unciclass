@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 0.4.0 | terça-feira, 15/12/2026
+- Importação de PDF fictício no navegador, sem transmissão do arquivo original; páginas convertidas em imagens JPEG.
+- Biblioteca docente temporária de até três apresentações, com limite de 20 páginas, 10 MB no arquivo original e 4 MB de imagens por apresentação.
+- Seleção da apresentação ao abrir a sala e sincronização de páginas entre professor, estudante e projetor; quiz demonstrativo preservado nas salas de exemplo.
+- Imagens acessíveis pelo código da sala ativa; expiração automática em 24 horas. Sem R2, D1 ou contratação de serviço pago.
+- Validação automatizada da API, autorização, isolamento, limites e expiração. Teste físico de importação pendente.
+
 ## 0.3.0 | terça-feira, 15/12/2026
 - Acesso docente experimental protegido por chave secreta do Worker e sessão revogável no servidor.
 - Painel de gerenciamento de até cinco salas temporárias, com título, descrição, abertura, retomada e encerramento.

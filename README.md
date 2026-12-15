@@ -1,4 +1,4 @@
-# UnciClass v0.3.0
+# UnciClass v0.4.0
 
 Projeto piloto experimental para apresentações interativas na disciplina Pesquisa em Ciências da Saúde, UNCISAL. Responsável pelo piloto: Aldemar Araujo Castro.
 
@@ -12,13 +12,19 @@ O rodapé apresenta Desenvolvimento: Aldemar Araujo, versão publicada e data da
 No Cloudflare Workers & Pages, selecione exclusivamente o Worker `unciclass` > Settings > Variables and Secrets. Adicione a variável do tipo **Secret** com nome `TEACHER_ACCESS_KEY` e valor aleatório de alta entropia, com 32 a 256 caracteres, gerado em gerenciador de senhas. Não envie o valor por chat, GitHub, arquivo de projeto ou URL. Faça Deploy da configuração. Sem o segredo, o sistema não permite criar ou controlar salas. A autenticação é de um professor piloto, não institucional. A chave pode ser rotacionada para invalidar sessões.
 
 ## Sala de teste
-1. Abra Professor, entre com a chave e informe um título e uma descrição fictícios. Clique em Abrir sala.
+1. Abra Professor, entre com a chave e informe um título e uma descrição fictícios. Escolha a demonstração ou um PDF importado. Clique em Abrir sala.
 2. Compartilhe o QR Code, código de oito caracteres ou link com participantes fictícios. Abra o projetor em outra aba ou dispositivo.
 3. A lista de salas permite retomar uma aula em outro navegador autenticado. A sala selecionada mostra conexões de estudante e sessões de ingresso, que não equivalem a pessoas identificadas.
 4. Os slides acompanham os comandos docentes. No slide 2, abra a votação e encerre para mostrar as contagens agregadas.
 5. Encerre a sala para eliminar seu estado e respostas da aplicação. Salas expiram em três horas; limite de cinco salas ativas, 80 sessões de estudante e 100 conexões por sala, 40 criações por hora.
 
 As sessões docentes expiram em oito horas e são revogadas no logout. O código é somente de ingresso. Não há controle nominal, presença ou avaliação formal. Não use dados reais de estudantes. Voto único é por sessão, não por identidade. As contagens ao vivo dependem da detecção de encerramento da conexão WebSocket.
+
+## Biblioteca PDF (experimental)
+- Use o PDF fictício de exemplo (3 páginas), disponível no painel docente, ou importe somente PDF fictício, não protegido por senha, até 10 MB e 20 páginas. O navegador converte para JPEG; o PDF original e seus metadados não são enviados. As imagens podem conter informação sensível visível, por isso não use material restrito.
+- Até três apresentações, 4 MB de imagens por apresentação e 220 kB por página, com expiração em 24 horas. Qualquer pessoa com o código de uma sala ativa pode visualizar as páginas. Não é um repositório acadêmico permanente nem oferece controle institucional.
+- PDF.js empacotado localmente, sem CDN; processamento no navegador. As páginas rasterizadas não preservam texto selecionável, links, animações ou recursos interativos.
+- O quiz demonstrativo permanece apenas nas salas de exemplo.
 
 ## Desenvolvimento
 
@@ -27,6 +33,7 @@ Node.js 22 ou superior.
 npm test
 npm run preview  # demonstração estática, sem salas
 npm install
+npm run vendor:pdf
 npm run dev      # emulador Wrangler com Durable Objects
 ```
 

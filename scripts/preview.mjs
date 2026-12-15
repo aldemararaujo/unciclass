@@ -3,7 +3,7 @@ import {readFile} from "node:fs/promises";
 import {resolve,extname,sep} from "node:path";
 import worker from "../src/worker.mjs";
 const root=resolve(import.meta.dirname,"../public");
-const types={".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",".mjs":"text/javascript; charset=utf-8"};
+const types={".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",".mjs":"text/javascript; charset=utf-8",".pdf":"application/pdf"};
 const assets={async fetch(request){
   const path=resolve(root,"."+decodeURIComponent(new URL(request.url).pathname==="/"?"/index.html":new URL(request.url).pathname));
   if(!path.startsWith(root+sep)||!types[extname(path)])return new Response("Not found",{status:404});

@@ -22,7 +22,7 @@
     <button class="nav-item" data-view="student"><span class="nav-icon">▤</span> Estudante</button>
     <button class="nav-item" data-view="projector"><span class="nav-icon">▣</span> Projetor</button>
   </nav>
-  <div class="sidebar-foot"><span class="tag">V0.3.0</span><p>Ambiente experimental<br>Sem dados reais</p></div>
+  <div class="sidebar-foot"><span class="tag">V0.4.0</span><p>Ambiente experimental<br>Sem dados reais</p></div>
 </aside>
 <main id="main" tabindex="-1">
   <section class="panel room-panel" id="room-panel" hidden aria-label="Sala virtual">
@@ -30,7 +30,7 @@
     <div id="room-create" hidden><form id="create-form" class="create-form">
       <label for="room-title">Título da aula</label><input id="room-title" required maxlength="100" placeholder="Ex.: Delineamentos de pesquisa">
       <label for="room-details">Descrição (opcional)</label><textarea id="room-details" maxlength="300" rows="2" placeholder="Objetivo ou conteúdo da aula"></textarea>
-      <button class="primary" id="create-room" type="submit">Abrir sala</button><p class="small muted">Use dados fictícios. O título e a descrição serão visíveis aos participantes.</p>
+      <label for="deck-select">Apresentação</label><select id="deck-select"><option value="">Demonstração de pesquisa (3 slides)</option></select><button class="primary" id="create-room" type="submit">Abrir sala</button><p class="small muted">Use dados fictícios. O título e a descrição serão visíveis aos participantes.</p>
     </form></div>
     <form id="join-room" class="room-actions" hidden><label for="join-code">Código da sala</label><input id="join-code" type="text" minlength="8" maxlength="8" required spellcheck="false" autocapitalize="characters" autocomplete="off" placeholder="8 caracteres"><button class="primary" type="submit">Entrar</button></form>
     <div id="room-active" class="room-actions" hidden><button class="secondary" id="copy-link">Copiar link para alunos</button><a class="secondary" id="projector-link" target="_blank" rel="noopener noreferrer">Abrir projetor separado</a><button class="secondary" id="leave-room">Sair deste dispositivo</button><button class="secondary danger" id="close-room" hidden>Encerrar sala</button></div>
@@ -54,8 +54,14 @@
     <div class="note"><strong>Piloto experimental.</strong> Use somente material fictício. Nenhum nome, matrícula ou dado de estudante deve ser inserido. A autenticação docente é experimental, não institucional.</div>
   </section>
   <section id="teacher" class="view" hidden>
-    <div class="section-head"><div><p class="eyebrow">PAINEL DO PROFESSOR</p><h1>Gerenciamento de aulas</h1><p>Apresentação demonstrativa · 3 slides</p></div><button id="teacher-logout" class="secondary" hidden>Sair do acesso docente</button></div>
+    <div class="section-head"><div><p class="eyebrow">PAINEL DO PROFESSOR</p><h1>Gerenciamento de aulas</h1><p>Salas e apresentações didáticas fictícias.</p></div><button id="teacher-logout" class="secondary" hidden>Sair do acesso docente</button></div>
     <section class="panel" id="teacher-login" hidden><h2>Acesso do professor</h2><p id="auth-status" class="small muted" role="status">Verificando acesso.</p><form id="login-form" class="create-form" hidden><label for="access-key">Chave de acesso docente</label><input id="access-key" type="password" autocomplete="current-password" required maxlength="256"><button class="primary" type="submit">Entrar</button></form></section>
+    <section class="panel" id="pdf-library" hidden>
+      <h2>Biblioteca de apresentações</h2>
+      <p class="small muted">Até três apresentações, 20 páginas por PDF, arquivo de até 10 MB. Somente exemplos fictícios. As imagens das páginas ficam disponíveis por 24 horas; qualquer pessoa com o código da sala pode visualizá-las. O original não é enviado.</p>
+      <form id="pdf-form" class="create-form"><label for="pdf-title">Título da apresentação</label><input id="pdf-title" required maxlength="100" placeholder="Ex.: Aula fictícia de pesquisa"><label for="pdf-file">Arquivo PDF</label><input id="pdf-file" type="file" accept="application/pdf,.pdf" required><button class="primary" id="pdf-import" type="submit">Importar PDF</button></form>
+      <p class="small"><a class="history-link" href="/exemplo-ficticio.pdf" download>Baixar PDF fictício de exemplo (3 páginas)</a></p><p id="pdf-status" class="small" role="status"></p><div id="pdf-list"></div>
+    </section>
     <section class="panel" id="teacher-dashboard" hidden><div class="section-head"><div><h2>Salas ativas</h2><p class="small muted">Retome ou encerre uma aula. Máximo de cinco salas, com duração de três horas.</p></div><button id="refresh-rooms" class="secondary">Atualizar</button></div><div id="room-list"></div></section>
     <div class="teacher-layout" id="teacher-layout" hidden><div>
       <div class="slide" id="teacher-slide"></div>
@@ -76,6 +82,6 @@
   </section>
 </main>
 </div>
-<footer class="app-footer"><div>UnciClass · Projeto piloto educacional</div><div class="footer-meta"><span>Desenvolvimento: <strong>Aldemar Araujo</strong></span><span>Data da última atualização: <time id="release-date" datetime="2026-12-15">terça-feira, 15/12/2026</time></span><span>Versão: <strong id="release-version">0.3.0</strong></span><span>URL: <a class="history-link" href="https://bit.ly/unciclass" target="_blank" rel="noopener noreferrer">https://bit.ly/unciclass</a></span><span><a class="history-link" href="/historico.html">Histórico das versões</a></span></div></footer>
+<footer class="app-footer"><div>UnciClass · Projeto piloto educacional</div><div class="footer-meta"><span>Desenvolvimento: <strong>Aldemar Araujo</strong></span><span>Data da última atualização: <time id="release-date" datetime="2026-12-15">terça-feira, 15/12/2026</time></span><span>Versão: <strong id="release-version">0.4.0</strong></span><span>URL: <a class="history-link" href="https://bit.ly/unciclass" target="_blank" rel="noopener noreferrer">https://bit.ly/unciclass</a></span><span><a class="history-link" href="/historico.html">Histórico das versões</a></span></div></footer>
 </body>
 </html>

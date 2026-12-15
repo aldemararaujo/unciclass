@@ -17,3 +17,5 @@ coverage/
 *.xlsx
 *.log
 local-data/
+
+public/vendor/pdfjs/

@@ -22,8 +22,8 @@ export class RoomClient {
   attach(session,state,answer=null){
     this.stop();this.session=session;this.answer=answer;this.state=null;local.set(session);this.receive(state);this.delay=1000;this.onStatus("Conectando...");this.connect();
   }
-  async create(title,description){
-    const data=await this.request("",{title,description});
+  async create(title,description,deckId=""){
+    const data=await this.request("",{title,description,deckId});
     this.attach({code:data.state.code,role:"teacher"},data.state);
   }
   async join(code,role){
