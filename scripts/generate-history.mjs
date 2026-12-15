@@ -51,7 +51,7 @@ ${entries}
 </main>
 <footer class="app-footer">
   <div>UnciClass · Projeto piloto educacional</div>
-  <div class="footer-meta"><span>Desenvolvimento: <strong>Aldemar Araujo</strong></span><span>Data da última atualização: <time datetime="${latest.iso}">${escape(latest.date)}</time></span><span>Versão: <strong>${latest.version}</strong></span></div>
+  <div class="footer-meta"><span>Desenvolvimento: <strong>Aldemar Araujo</strong></span><span>Data da última atualização: <time datetime="${latest.iso}">${escape(latest.date)}</time></span><span>Versão: <strong>${latest.version}</strong></span><span>URL: <a class="history-link" href="https://bit.ly/unciclass" target="_blank" rel="noopener noreferrer">https://bit.ly/unciclass</a></span></div>
 </footer>
 </body>
 </html>
